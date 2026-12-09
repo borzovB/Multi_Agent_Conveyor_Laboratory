@@ -1,0 +1,124 @@
+======================================================================
+ ИНФОРМАЦИЯ О СИСТЕМЕ И ВЕРСИЯХ (для §2.2 отчёта)
+======================================================================
+
+Операционная система:
+  Платформа:   Windows-10-10.0.26300-SP0
+  Архитектура: AMD64
+  Процессор:   Intel64 Family 6 Model 141 Stepping 1, GenuineIntel
+  ОЗУ:         15.8 ГБ
+
+Python:
+  Версия:      3.11.0
+  Полный:      3.11.0 (main, Oct 24 2022, 18:26:48) [MSC v.1933 64 bit (AMD64)]
+  Путь:        C:\Users\Pedant\Desktop\Multi_Agent_Conveyor_Laboratory\.venv\Scripts\python.exe
+  CWD:         C:\Users\Pedant\Desktop\Multi_Agent_Conveyor_Laboratory
+
+pip: pip 26.0.1 from C:\Users\Pedant\Desktop\Multi_Agent_Conveyor_Laboratory\.venv\Lib\site-packages\pip (python 3.11)
+
+Ключевые библиотеки:
+  numpy        = 2.4.6
+  pandas       = 3.1.1
+  matplotlib   = 3.11.2
+  requests     = 2.34.2
+  scipy        = не установлен
+  seaborn      = 0.13.2
+  tqdm         = 4.70.1
+  psutil       = 7.2.2
+  sklearn      = не установлен
+
+Git: не в репозитории или git не установлен
+
+Параметры эксперимента (из config.py):
+  SPACE_VERSION:        не задана
+  PROBLEM_NAME:         page-cache-ensemble
+  FRAC:                 0.05
+  GAMMA:                0.005
+  BASE_POLICY:          LRU
+  HYBRID_MODE:          ensemble
+  DEFAULT_SEEDS_LB1:    (42, 43, 44)
+  DEFAULT_SEEDS_LB2:    (42, 43, 44, 45, 46, 47, 48, 49, 50, 51)
+  DEFAULT_SEEDS_LB3:    (42, 43, 44, 45, 46)
+  DEFAULT_SEEDS_LB4_TRACK: (2000, 2001, 2002, 2003, 2004, 2005, 2006, 2007, 2008, 2009)
+  DEFAULT_SEEDS_LB5:    (42, 43, 44, 45, 46, 47, 48, 49, 50, 51)
+  DEFAULT_SEEDS_LB6:    (42, 43, 44, 45, 46, 47, 48, 49, 50, 51)
+  DEFAULT_BUDGET_LB6:   2000
+
+Хеши данных (SHA-256):
+  trace (trace_nk.csv): 3a3dae91353ab42dc977d1fd301a8d6eb1eec2a404f0a7fee0f35434a6e50e08
+  pred  (pred_nk.npy): 62a47fbd66c0bc3e9181db367114365e7f7b4b4f399906d6871c40d2f9db0df4
+
+Ollama:
+  Версия:  ollama version is 0.40.21
+  Модели:  llama3.1:8b
+  Требуемая модель llama3.1:8b: доступна
+
+Полный список пакетов (pip list):
+Package                 Version
+----------------------- ------------
+annotated-types         0.8.0
+anyio                   4.16.0
+asttokens               3.0.2
+certifi                 2026.11.20
+charset-normalizer      3.5.3
+colorama                0.4.6
+comm                    0.2.3
+contourpy               1.3.3
+cycler                  0.12.1
+debugpy                 1.8.22
+executing               2.3.0
+fonttools               4.68.0
+h11                     0.16.0
+httpcore2               2.16.2
+httpx2                  2.16.2
+idna                    3.20
+ipykernel               7.4.0
+ipython                 9.18.1
+ipython_pygments_lexers 1.1.1
+jedi                    0.20.1
+Jinja2                  3.1.6
+jiter                   0.19.0
+jupyter_client          8.10.0
+jupyter_core            5.9.1
+kiwisolver              1.5.1
+MarkupSafe              3.0.4
+matplotlib              3.11.2
+matplotlib-inline       0.2.2
+myModule                1.0.0
+nest-asyncio2           1.7.4
+numpy                   2.4.6
+openai                  3.60.0
+packaging               26.3
+pandas                  3.1.1
+pandas-stubs            3.1.2.261202
+parso                   0.8.7
+pillow                  13.0.0
+pip                     26.0.1
+platformdirs            4.14.8
+prompt_toolkit          3.0.53
+psutil                  7.2.2
+pure_eval               0.2.4
+pydantic                2.14.4
+pydantic_core           2.50.5
+Pygments                2.21.0
+pyparsing               3.3.3
+python-dateutil         4.0.0
+pyzmq                   27.3.0
+requests                2.34.2
+seaborn                 0.13.2
+setuptools              82.0.0
+sniffio                 1.3.1
+sns                     0.1
+stack-data              0.6.3
+tornado                 6.6.1
+tqdm                    4.70.1
+traitlets               5.16.1
+truststore              0.10.5
+typing_extensions       4.16.0
+typing-inspection       0.4.5
+tzdata                  2026.6
+urllib3                 2.8.0
+wcwidth                 0.9.4
+
+Дата и время сбора: 2026-12-09T03:06:09
+======================================================================

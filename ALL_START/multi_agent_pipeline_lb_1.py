@@ -1,37 +1,33 @@
-# Изначально проведем эксперимент с заглушкой будем использовать метод аукциона английскийи и скрытый в начле, а также жадный алгоритм
-
+# multi_agent_pipeline_lb_1.py — ЛБ1: аукцион агентов (трек B, ExAI)
 from __future__ import annotations
 
 import json
 import math
 import random
 import time
+from collections import Counter
 from pathlib import Path
 from types import SimpleNamespace
+from typing import Any, Dict, List, Optional, Tuple
 
+import matplotlib
+matplotlib.use("Agg")
+import matplotlib.pyplot as plt
 import numpy as np
 import pandas as pd
-
 import requests
-import json
-from typing import Optional
-import simulator_body
-#%%
-# Пространство параметрво
 
-SPACE = {
-    "hint_k":        {"type": "int", "min": 2, "max": 512},
-    "hint_period_s": {"type": "float", "min": 0.1, "max": 60.0},
-    "hybrid_alpha":  {"type": "float", "min": 0.0, "max": 1.0},
-    "rrf_k":         {"type": "int", "min": 10, "max": 100},
-    "vote_w":        {"type": "float", "min": 0.0, "max": 1.0},
-}
+from config import CFG
+import common_objective as co
 
-#%%
-# Генерирует schema.json для отчёта
 
-def generate_schema_json():
+def _ts() -> str:
+    return time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime())
 
+
+# ---------- JSON-контракт и критик ----------
+
+def generate_schema_json(out_dir: Path) -> dict:
     schema = {
         "$schema": "http://json-schema.org/draft-07/schema#",
         "title": "cache-advisor-proposal",
@@ -40,480 +36,434 @@ def generate_schema_json():
         "properties": {
             "kind": {"const": "proposal"},
             "agent": {"type": "string"},
-            "problem": {"const": "page-cache-ensemble"},
+            "problem": {"const": CFG.PROBLEM_NAME},
             "candidate": {
                 "type": "object",
-                "required": list(SPACE.keys()),
-                "properties": {k: {"type": v["type"], "minimum": v["min"], "maximum": v["max"]} for k, v in SPACE.items()}
+                "required": list(CFG.SPACE.keys()),
+                "properties": {
+                    k: {"type": v["type"], "minimum": v["min"], "maximum": v["max"]}
+                    for k, v in CFG.SPACE.items()
+                },
             },
             "bid": {"type": "number", "minimum": 0, "maximum": 1},
-            "reason": {"type": "string"}
-        }
+            "reason": {"type": "string"},
+        },
     }
-    Path("schema.json").write_text(json.dumps(schema, indent=2))
+    (out_dir / "schema.json").write_text(json.dumps(schema, indent=2), encoding="utf-8")
     return schema
-#%%
-def critic(msg):
-    if not isinstance(msg, dict): return False, "not_dict", None
-    for field in ["kind", "agent", "problem", "candidate", "bid"]:
-        if field not in msg: return False, f"missing_{field}", None
-    if msg["kind"] != "proposal" or msg["problem"] != "page-cache-ensemble": return False, "wrong_kind_problem", None
-    if not (0 <= msg["bid"] <= 1): return False, "bid_out_of_range", None
 
+
+def critic(msg: dict) -> Tuple[bool, str, Optional[dict]]:
+    """Проверяет формат и диапазоны. Качество не оценивает (это задача оракула)."""
+    if not isinstance(msg, dict):
+        return False, "not_dict", None
+    for field in ["kind", "agent", "problem", "candidate", "bid"]:
+        if field not in msg:
+            return False, f"missing_{field}", None
+    if msg["kind"] != "proposal" or msg["problem"] != CFG.PROBLEM_NAME:
+        return False, "wrong_kind_problem", None
+    if isinstance(msg["bid"], bool) or not isinstance(msg["bid"], (int, float)) \
+            or not (0 <= msg["bid"] <= 1):
+        return False, "bid_out_of_range", None
     c = msg["candidate"]
+    if not isinstance(c, dict):
+        return False, "candidate_not_dict", None
     valid_c = {}
-    for k, rules in SPACE.items():
-        if k not in c: return False, f"missing_param_{k}", None
+    for k, rules in CFG.SPACE.items():
+        if k not in c:
+            return False, f"missing_param_{k}", None
         val = c[k]
         if rules["type"] == "int":
-            if not isinstance(val, int) or not (rules["min"] <= val <= rules["max"]):
-                return False, f"invalid_{k}", None
+            ok = isinstance(val, int) and not isinstance(val, bool)
         else:
-            if not isinstance(val, (int, float)) or not (rules["min"] <= val <= rules["max"]):
-                return False, f"invalid_{k}", None
+            ok = isinstance(val, (int, float)) and not isinstance(val, bool)
+        if not ok or not (rules["min"] <= val <= rules["max"]):
+            return False, f"invalid_{k}", None
         valid_c[k] = val
     return True, "ok", valid_c
-#%%
-# Оракул для детерминированной оценки
+
+
+# ---------- Оракул (счётчик уникальных оценок) ----------
 
 class Oracle:
     def __init__(self, eval_fn):
         self.eval_fn = eval_fn
-        self.cache = {}
-        self.calls = 0
+        self.cache: Dict[tuple, dict] = {}
+        self.calls = 0          # число уникальных оценок в этом прогоне
 
-    def evaluate(self, candidate):
+    def evaluate(self, candidate: dict) -> dict:
         key = tuple(sorted(candidate.items()))
         if key not in self.cache:
             self.cache[key] = self.eval_fn(candidate)
             self.calls += 1
         return self.cache[key]
 
-# Функция оценки на основе симулятора
 
-def make_real_eval_fn():
-    print("[Oracle] Загрузка данных и инициализация симулятора...")
-
-    df = simulator_body.read_table("./data/trace_50k.csv")
-    pred_log = np.load("./data/pred_50k.npy")
-
-    args_template = SimpleNamespace(
-        group_col="auto", max_events=50000, min_events=1000,
-        cap_s=3600.0, warmup_frac=0.0, seed=42,
-        ttl_s=3.0, t_hit_us=0.1, t_miss_us=100.0,
-    )
-
-    groups = simulator_body.build_groups(df, pred_log, args_template)
-    gname = list(groups.keys())[0]
-    g = groups[gname]
-    cap = max(1, int(round(g["uniq"] * 0.05)))
-
-    base_args = SimpleNamespace(
-        seed=42, warmup_frac=0.0, ttl_s=3.0, t_hit_us=0.1, t_miss_us=100.0
-    )
-    base_hr = simulator_body.simulate_one(g, "LRU", cap, base_args)["hit_ratio"]
-    print(f"[Oracle] Ёмкость кэша: {cap} стр. Базовый HR (LRU): {base_hr:.4f}")
-
-    eval_cache = {}
-
-    def eval_fn(candidate: dict) -> dict:
-        K = int(max(2, min(512, round(float(candidate.get("hint_k", 32))))))
-        alpha = float(max(0.0, min(1.0, candidate.get("hybrid_alpha", 0.4))))
-        T = float(max(0.1, min(60.0, candidate.get("hint_period_s", 5.0))))
-        rrf_k = int(max(10, min(100, round(float(candidate.get("rrf_k", 60))))))
-        vote_w = float(max(0.0, min(1.0, candidate.get("vote_w", 0.5))))
-
-        cache_key = (K, T, alpha, rrf_k, vote_w)
-        if cache_key in eval_cache:
-            return eval_cache[cache_key]
-
-        sim_args = SimpleNamespace(
-            seed=42, warmup_frac=0.0, ttl_s=3.0, t_hit_us=0.1, t_miss_us=100.0,
-            hint_k=K, hybrid_mode="ensemble", hybrid_alpha=alpha,
-            hint_period_s=T, hint_latency_s=0.0, rrf_k=rrf_k, vote_w=vote_w,
-        )
-
-        result = simulator_body.simulate_one(g, "H-LRU", cap, sim_args)
-        hr = result["hit_ratio"]
-
-        gamma = 0.005
-        cost = gamma * (0.05 / max(T, 0.05))
-        F = (hr - base_hr) - cost
-
-        metrics = {
-            "F": F, "hit_ratio": hr, "base_hr": base_hr, "cost": cost,
-            "K": K, "T": T, "alpha": alpha, "rrf_k": rrf_k, "vote_w": vote_w
-        }
-        eval_cache[cache_key] = metrics
-        return metrics
-
-    return eval_fn, cap
-#%%
-# Агенты
+# ---------- Агенты ----------
 
 class Agent:
-    def __init__(self, name): self.name = name; self.wins = 0; self.tries = 0
-    def propose(self, best_known): raise NotImplementedError
-    def get_bid(self): return (self.wins + 1) / (self.tries + 2)
+    def __init__(self, name: str):
+        self.name = name
+        self.wins = 0
+        self.tries = 0
 
-# Random - случайная конфигурация
+    def get_bid(self) -> float:
+        # ставка по репутации: доля побед со сглаживанием, а не «уверенность» агента
+        return (self.wins + 1) / (self.tries + 2)
+
+    def mark_verdict(self, accepted: bool, reason: str, **extra) -> None:
+        return None
+
 
 class RandomAgent(Agent):
     def propose(self, best_known):
         c = {}
-        for k, rules in SPACE.items():
-            if rules["type"] == "int": c[k] = random.randint(rules["min"], rules["max"])
-            else: c[k] = random.uniform(rules["min"], rules["max"])
-        return {"kind": "proposal", "agent": self.name, "problem": "page-cache-ensemble", "candidate": c, "bid": self.get_bid(), "reason": "random"}
+        for k, rules in CFG.SPACE.items():
+            if rules["type"] == "int":
+                c[k] = random.randint(rules["min"], rules["max"])
+            else:
+                c[k] = random.uniform(rules["min"], rules["max"])
+        return {"kind": "proposal", "agent": self.name, "problem": CFG.PROBLEM_NAME,
+                "candidate": c, "bid": self.get_bid(), "reason": "random"}
 
-# Local - возмущение лучшего известного решения
 
 class LocalAgent(Agent):
     def propose(self, best_known):
-        if best_known is None: return RandomAgent.propose(self, None)
+        if best_known is None:
+            return RandomAgent.propose(self, None)
         c = dict(best_known)
-        k = random.choice(list(SPACE.keys()))
-        rules = SPACE[k]
+        k = random.choice(list(CFG.SPACE.keys()))
+        rules = CFG.SPACE[k]
         delta = (rules["max"] - rules["min"]) * 0.1
         if rules["type"] == "int":
             c[k] = max(rules["min"], min(rules["max"], c[k] + random.randint(-2, 2)))
         else:
             c[k] = max(rules["min"], min(rules["max"], c[k] + random.gauss(0, delta)))
-        return {"kind": "proposal", "agent": self.name, "problem": "page-cache-ensemble", "candidate": c, "bid": self.get_bid(), "reason": "local_search"}
+        return {"kind": "proposal", "agent": self.name, "problem": CFG.PROBLEM_NAME,
+                "candidate": c, "bid": self.get_bid(), "reason": "local_search"}
 
-# Expert - ручные конфигурации
 
 class ExpertAgent(Agent):
+    # все значения входят в общую сетку (DEFAULT_GRID)
     EXPERT_CONFIGS = [
-        {"hint_k": 32, "hint_period_s": 5.0, "hybrid_alpha": 0.4, "rrf_k": 60, "vote_w": 0.6},
-        {"hint_k": 64, "hint_period_s": 10.0, "hybrid_alpha": 0.5, "rrf_k": 40, "vote_w": 0.5},
+        {"hint_k": 32, "hint_period_s": 5.0, "hybrid_alpha": 0.5, "rrf_k": 60, "vote_w": 0.5},
+        {"hint_k": 128, "hint_period_s": 60.0, "hybrid_alpha": 0.5, "rrf_k": 10, "vote_w": 0.5},
     ]
-    def __init__(self, name): super().__init__(name); self.idx = 0
-    def propose(self, best_known):
-        if self.idx >= len(self.EXPERT_CONFIGS): return None
-        c = self.EXPERT_CONFIGS[self.idx]; self.idx += 1
-        return {"kind": "proposal", "agent": self.name, "problem": "page-cache-ensemble", "candidate": c, "bid": self.get_bid(), "reason": "expert_knowledge"}
 
-# LLM-агент с автоматическим переключением между Ollama и заглушкой
+    def __init__(self, name: str = "expert"):
+        super().__init__(name)
+        self.idx = 0
+
+    def propose(self, best_known):
+        if self.idx >= len(self.EXPERT_CONFIGS):
+            return None
+        c = dict(self.EXPERT_CONFIGS[self.idx])
+        self.idx += 1
+        return {"kind": "proposal", "agent": self.name, "problem": CFG.PROBLEM_NAME,
+                "candidate": c, "bid": self.get_bid(), "reason": "expert_knowledge"}
+
 
 class LLMAgent(Agent):
-    OLLAMA_URL = "http://localhost:11434/api/generate"
-    OLLAMA_MODEL = "llama3.1:8b"
-    OLLAMA_TIMEOUT = 180
+    """LLM-агент. Без Ollama не запускается: заглушки нет, чтобы не выдавать её за LLM."""
 
-    def __init__(self, name="llm"):
+    def __init__(self, name: str = "llm", seed: int = 42):
         super().__init__(name)
-        self.use_real_llm = self._check_ollama()
+        self.seed = int(seed)
+        self.url = CFG.OLLAMA_URL
+        self.model = CFG.OLLAMA_MODEL
+        self.timeout = CFG.OLLAMA_TIMEOUT
+        if not self._check_ollama():
+            raise RuntimeError(f"Ollama или модель {self.model} недоступны. Запустите Ollama.")
+        self.llm_log: List[Dict[str, Any]] = []
         self.real_calls = 0
-        self.mock_calls = 0
-        self.ollama_errors = 0
-
-        if self.use_real_llm:
-            print(f"[LLMAgent] Ollama доступна, использую {self.OLLAMA_MODEL}")
-        else:
-            print("[LLMAgent] Ollama недоступна, использую заглушку")
+        self.errors = 0
+        self._cur: Dict[str, Any] = {}
+        print(f"[LLMAgent] Ollama доступна, использую {self.model}")
 
     def _check_ollama(self) -> bool:
         try:
-            base_url = self.OLLAMA_URL.replace("/api/generate", "")
-            response = requests.get(f"{base_url}/api/tags", timeout=5)
-            response.raise_for_status()
-            models = [m["name"] for m in response.json().get("models", [])]
-            return self.OLLAMA_MODEL in models
+            base = self.url.replace("/api/generate", "")
+            r = requests.get(f"{base}/api/tags", timeout=5)
+            r.raise_for_status()
+            return self.model in [m["name"] for m in r.json().get("models", [])]
         except Exception:
             return False
 
-    def _call_llm(self, prompt: str) -> Optional[str]:
-        """Вызов Ollama с повторными попытками."""
-        for attempt in range(1, 3):  # 2 попытки
+    def mark_verdict(self, accepted: bool, reason: str, **extra) -> None:
+        if self._cur:
+            self._cur.update(accepted=accepted, reason=reason, **extra)
+
+    def _ask(self, prompt: str, step: int) -> Optional[str]:
+        rec = {"ts": _ts(), "model": self.model, "step": step, "prompt": prompt,
+               "response": None, "accepted": None, "reason": "pending"}
+        self.llm_log.append(rec)
+        self._cur = rec
+        last_err: Optional[Exception] = None
+        for attempt in (1, 2):
             try:
-                response = requests.post(
-                    self.OLLAMA_URL,
-                    json={
-                        "model": self.OLLAMA_MODEL,
-                        "prompt": prompt,
-                        "stream": False,
-                        "keep_alive": -1,  # модель не выгружается после запроса
-                        "options": {
-                            "temperature": 0.7,
-                            "seed": 42,
-                        },
-                    },
-                    timeout=self.OLLAMA_TIMEOUT,
-                )
-                response.raise_for_status()
-                return response.json().get("response", "")
+                r = requests.post(self.url, json={
+                    "model": self.model, "prompt": prompt, "stream": False,
+                    "keep_alive": -1,
+                    "options": {"temperature": 0.9, "seed": self.seed * 1000 + step},
+                }, timeout=self.timeout)
+                r.raise_for_status()
+                rec["response"] = r.json().get("response", "")
+                return rec["response"]
             except requests.exceptions.RequestException as e:
+                last_err = e
                 print(f"  Попытка {attempt}/2 не удалась: {type(e).__name__}")
-                if attempt < 2:
-                    time.sleep(2 ** attempt)
-        self.ollama_errors += 1
+                if attempt == 1:
+                    time.sleep(2)
+        self.errors += 1
+        rec.update(accepted=False, reason=f"request_error: {type(last_err).__name__}")
         return None
 
-    def _build_ollama_prompt(self, best_known) -> str:
-        prompt = (
-            "Ты — агент в мультиагентной системе оптимизации параметров "
-            "гибридной политики кэша страниц ОС.\n\n"
-            "Предложи конфигурацию параметров для максимизации Hit Ratio.\n\n"
-            "Параметры:\n"
-        )
-        for param, rules in SPACE.items():
-            type_desc = "целое число" if rules["type"] == "int" else "число"
-            prompt += f"- {param}: {type_desc} от {rules['min']} до {rules['max']}\n"
-
+    def _build_prompt(self, best_known, step: int) -> str:
+        lines = [
+            f"Шаг аукциона: {step}. Ты — агент в мультиагентной системе оптимизации "
+            "параметров гибридной политики кэша страниц ОС.",
+            "Предложи НОВУЮ конфигурацию параметров для максимизации Hit Ratio.",
+            "Параметры:",
+        ]
+        for param, rules in CFG.SPACE.items():
+            desc = "целое число" if rules["type"] == "int" else "число"
+            lines.append(f"- {param}: {desc} от {rules['min']} до {rules['max']}")
         if best_known:
-            prompt += f"\nЛучшая известная конфигурация:\n{best_known}\n"
-            prompt += "Предложи улучшенную версию.\n"
+            lines += ["", f"Лучшая известная конфигурация: {best_known}",
+                      "Предложи конфигурацию, которая отличается от неё."]
         else:
-            prompt += "\nЭто первый шаг. Предложи разумную начальную конфигурацию.\n"
+            lines += ["", "Это первый шаг. Предложи разумную начальную конфигурацию."]
+        lines += [
+            "",
+            "Ответь СТРОГО в формате JSON (без markdown):",
+            '{"candidate": {"hint_k": <целое>, "hint_period_s": <число>, '
+            '"hybrid_alpha": <число>, "rrf_k": <целое>, "vote_w": <число>}, '
+            '"reason": "<кратко>"}',
+            "Важно: hint_k и rrf_k должны быть ЦЕЛЫМИ числами.",
+        ]
+        return "\n".join(lines) + "\n"
 
-        prompt += (
-            "\nОтветь СТРОГО в формате JSON (без markdown):\n"
-            '{\n'
-            '  "kind": "proposal",\n'
-            f'  "agent": "{self.name}",\n'
-            '  "problem": "page-cache-ensemble",\n'
-            '  "candidate": {\n'
-            '    "hint_k": <целое>,\n'
-            '    "hint_period_s": <число>,\n'
-            '    "hybrid_alpha": <число>,\n'
-            '    "rrf_k": <целое>,\n'
-            '    "vote_w": <число>\n'
-            '  },\n'
-            '  "bid": <число 0-1>,\n'
-            '  "reason": "<кратко>"\n'
-            '}\n\n'
-            "Важно: hint_k и rrf_k должны быть ЦЕЛЫМИ числами.\n"
-        )
-        return prompt
-
-    def _parse_ollama_response(self, text: str) -> dict:
-        start = text.find('{')
-        end = text.rfind('}') + 1
-        if start < 0 or end <= start:
-            raise ValueError("JSON не найден в ответе")
-
-        data = json.loads(text[start:end])
-
+    def _parse(self, text: str) -> Optional[dict]:
+        s, e = text.find("{"), text.rfind("}") + 1
+        if s < 0 or e <= s:
+            raise ValueError("JSON не найден")
+        data = json.loads(text[s:e])
+        if not isinstance(data, dict):
+            raise ValueError("ответ не JSON-объект")
         if "candidate" not in data:
             data = {"candidate": data}
+        return {"kind": "proposal", "agent": self.name, "problem": CFG.PROBLEM_NAME,
+                "candidate": data["candidate"],
+                "bid": self.get_bid(),                     # ставка по репутации
+                "reason": str(data.get("reason", "llm_generated"))}
 
-        data.setdefault("kind", "proposal")
-        data.setdefault("agent", self.name)
-        data.setdefault("problem", "page-cache-ensemble")
-        data.setdefault("bid", 0.5)
-        data.setdefault("reason", "llm_generated")
+    def propose(self, best_known, step: int = 0) -> Optional[dict]:
+        text = self._ask(self._build_prompt(best_known, step), step)
+        if text is None:
+            return None
+        try:
+            msg = self._parse(text)
+        except Exception as e:
+            self.errors += 1
+            self._cur.update(accepted=False, reason=f"parse_error: {e}")
+            return None
+        self.real_calls += 1
+        return msg
 
-        return data
-
-    def _mock_propose(self, best_known):
-        if random.random() < 0.2:
-            return {
-                "kind": "proposal",
-                "agent": self.name,
-                "problem": "page-cache-ensemble",
-                "candidate": {
-                    "hint_k": 16.5,
-                    "hint_period_s": 5.0,
-                    "hybrid_alpha": 0.5,
-                    "rrf_k": 60,
-                    "vote_w": 1.2
-                },
-                "bid": 0.9,
-                "reason": "llm_hallucination"
-            }
-
-        c = {k: random.uniform(v["min"], v["max"]) for k, v in SPACE.items()}
-        c["hint_k"] = int(c["hint_k"])
-        c["rrf_k"] = int(c["rrf_k"])
-
-        return {
-            "kind": "proposal",
-            "agent": self.name,
-            "problem": "page-cache-ensemble",
-            "candidate": c,
-            "bid": self.get_bid(),
-            "reason": "llm_generation"
-        }
-
-    def propose(self, best_known):
-        """Генерация предложения: сначала Ollama, потом заглушка."""
-        if self.use_real_llm:
-            try:
-                # 1. Строим промпт
-                prompt = self._build_ollama_prompt(best_known)
-                # 2. Вызываем правильный метод _call_llm
-                response_text = self._call_llm(prompt)
-
-                if response_text is None:
-                    raise ValueError("LLM вернула пустой ответ")
-
-                # 3. Парсим ответ
-                candidate = self._parse_ollama_response(response_text)
-                self.real_calls += 1
-                return candidate
-            except Exception as e:
-                self.ollama_errors += 1
-                print(f"[LLMAgent] Ошибка Ollama: {e}, использую заглушку")
-                self.use_real_llm = False  # Переключаемся на заглушку
-
-        # Заглушка
-        self.mock_calls += 1
-        return self._mock_propose(best_known)
-
-    def get_stats(self):
+    def get_stats(self) -> dict:
         return {
             "real_calls": self.real_calls,
-            "mock_calls": self.mock_calls,
-            "ollama_errors": self.ollama_errors,
-            "total": self.real_calls + self.mock_calls
+            "errors": self.errors,
+            "log_entries": len(self.llm_log),
+            "accepted": sum(r.get("accepted") is True for r in self.llm_log),
+            "rejected": sum(r.get("accepted") is False for r in self.llm_log),
+            "won": sum(r.get("won") is True for r in self.llm_log),
         }
 
-# class LLMAgent(Agent):
-#     def propose(self, best_known):
-#         # Имитация LLM: иногда выдает мусор (для проверки критика)
-#         if random.random() < 0.2:
-#             return {"kind": "proposal", "agent": self.name, "problem": "page-cache-ensemble",
-#                     "candidate": {"hint_k": 16.5, "hint_period_s": 5.0, "hybrid_alpha": 0.5, "rrf_k": 60, "vote_w": 1.2},
-#                     "bid": 0.9, "reason": "llm_hallucination"}
-#
-#         c = {k: random.uniform(v["min"], v["max"]) for k, v in SPACE.items()}
-#         c["hint_k"] = int(c["hint_k"]); c["rrf_k"] = int(c["rrf_k"])
-#         return {"kind": "proposal", "agent": self.name, "problem": "page-cache-ensemble", "candidate": c, "bid": self.get_bid(), "reason": "llm_generation"}
 
-# Аукционы
+# ---------- Аукционы: возвращают (индекс победителя, цена); ничьи разрешает rng ----------
 
-# Восходящий аукцион. Возвращает индекс победителя
+def _pick(cands: List[int], rng: random.Random) -> int:
+    return cands[0] if len(cands) == 1 else rng.choice(cands)
 
-def auction_english(bids):
 
+def auction_english(bids: List[float], rng: random.Random, step: float = 0.01):
     active = [i for i, b in enumerate(bids) if b > 0]
-    if not active: return None
+    if not active:
+        return None, 0.0
     price = 0.0
     while len(active) > 1:
-        price += 0.01
-        active = [i for i in active if bids[i] >= price]
-    return active[0] if active else None
+        nxt = [i for i in active if bids[i] >= price + step]
+        if not nxt:
+            break
+        active = nxt
+        price += step
+    return _pick(active, rng), price
 
-# Закрытая первая цена. Побеждает максимальная ставка
 
-def auction_first_price(bids):
-
+def auction_first_price(bids: List[float], rng: random.Random):
     valid = [i for i, b in enumerate(bids) if b > 0]
-    if not valid: return None
-    return max(valid, key=lambda i: bids[i])
+    if not valid:
+        return None, 0.0
+    top = max(bids[i] for i in valid)
+    return _pick([i for i in valid if bids[i] == top], rng), top
 
-# Жадный выбор
 
-def auction_greedy(bids):
-
+def auction_vickrey(bids: List[float], rng: random.Random):
     valid = [i for i, b in enumerate(bids) if b > 0]
-    if not valid: return None
-    return max(valid, key=lambda i: bids[i])
-#%%
-# Цикл аукциона
+    if not valid:
+        return None, 0.0
+    order = sorted(valid, key=lambda i: bids[i], reverse=True)
+    top = bids[order[0]]
+    winner = _pick([i for i in valid if bids[i] == top], rng)
+    return winner, (bids[order[1]] if len(order) > 1 else 0.0)
 
-def run_lab1(budget=30, seed=42):
+
+AUCTIONS = {"english": auction_english, "first_price": auction_first_price,
+            "vickrey": auction_vickrey}
+_ROTATE = ["english", "first_price", "vickrey"]
+
+
+# ---------- Цикл аукциона ----------
+
+def run_lab1(g, cap: int, base_hr: float, budget: int = 50, seed: int = 42,
+             out_dir: Optional[Path] = None, use_llm: bool = True,
+             auction_type: str = "rotate") -> Tuple[List[dict], Optional[dict], Path]:
+    """
+    Аукцион на tuning-группе. budget — число УНИКАЛЬНЫХ оценок оракула.
+    Все кандидаты привязываются к общей сетке (co.snap) до оценки.
+    """
+    if auction_type != "rotate" and auction_type not in AUCTIONS:
+        raise ValueError(f"неизвестный auction_type: {auction_type}")
+
     random.seed(seed)
     np.random.seed(seed)
-    generate_schema_json()
+    rng = random.Random(seed * 7919 + 1)
 
-    # Вызываем фабрику, чтобы получить eval_fn и capacity
-    eval_fn, capacity = make_real_eval_fn()
+    out_dir = Path(out_dir) if out_dir is not None else Path(CFG.OUT_DIR_1)
+    out_dir.mkdir(parents=True, exist_ok=True)
+    generate_schema_json(out_dir)
 
-    # Передаём в Oracle именно функцию оценки
-    oracle = Oracle(eval_fn)
+    oracle = Oracle(co.make_objective(g, cap, base_hr))
 
-    agents = [
-        RandomAgent("random"),
-        LocalAgent("local"),
-        ExpertAgent("expert"),
-        LLMAgent("llm")
-    ]
+    agents: List[Agent] = [RandomAgent("random"), LocalAgent("local"), ExpertAgent("expert")]
+    llm_agent: Optional[LLMAgent] = None
+    if use_llm:
+        llm_agent = LLMAgent("llm", seed=seed)
+        agents.append(llm_agent)
 
-    best_F = -math.inf
-    best_config = None
-    history = []
-    llm_log = []
-
+    best_F, best_config = -math.inf, None
+    history: List[dict] = []
+    critic_log: List[dict] = []
     step = 0
-    oracle_calls = 0
+    max_steps = max(1, budget) * 20
+    t0 = time.perf_counter()
 
-    print(f"\nНачинаем аукцион. Бюджет: {budget} вызовов оракула. Ёмкость кэша: {capacity} стр.")
+    print(f"\nАукцион ({auction_type}). Бюджет: {budget} уникальных оценок. "
+          f"Кэш: {cap} стр. LLM: {'вкл' if use_llm else 'выкл'}, seed={seed}")
 
-    while oracle_calls < budget:
+    while oracle.calls < budget and step < max_steps:
         step += 1
         proposals = []
         for agent in agents:
-            msg = agent.propose(best_config)
+            if isinstance(agent, LLMAgent):
+                msg = agent.propose(best_config, step=step)
+            else:
+                msg = agent.propose(best_config)
             if msg is None:
                 continue
-
             ok, reason, valid_c = critic(msg)
             if not ok:
-                llm_log.append({"step": step, "agent": agent.name, "status": "rejected", "reason": reason})
+                agent.mark_verdict(False, f"critic:{reason}")
+                critic_log.append({"ts": _ts(), "step": step, "agent": agent.name,
+                                   "status": "rejected", "reason": reason,
+                                   "candidate": msg.get("candidate")})
                 continue
-
+            valid_c = co.snap(valid_c)
+            agent.mark_verdict(True, "ok", won=False)
             proposals.append((agent, msg, valid_c))
 
         if not proposals:
             continue
 
         bids = [msg["bid"] for _, msg, _ in proposals]
-
-        # Чередуем механизмы аукциона
-        if step % 3 == 1:
-            winner_idx = auction_english(bids)
-        elif step % 3 == 2:
-            winner_idx = auction_first_price(bids)
-        else:
-            winner_idx = auction_greedy(bids)
-
+        name = _ROTATE[(step - 1) % 3] if auction_type == "rotate" else auction_type
+        winner_idx, price = AUCTIONS[name](bids, rng)
         if winner_idx is None:
             continue
 
-        winning_agent, winning_msg, winning_config = proposals[winner_idx]
+        win_agent, _, win_config = proposals[winner_idx]
+        metrics = oracle.evaluate(win_config)
+        F = metrics["F"]
 
-        # oracle.evaluate возвращает СЛОВАРЬ метрик
-        metrics = oracle.evaluate(winning_config)
-
-        # Извлекаем значения из словаря (с защитой от разных форматов)
-        if isinstance(metrics, dict):
-            F = metrics["F"]
-            hit_ratio = metrics.get("hit_ratio", 0.0)
-        else:
-            # Если eval_fn возвращает просто число (fallback)
-            F = float(metrics)
-            hit_ratio = 0.0
-
-        oracle_calls += 1
-
-        winning_agent.tries += 1
+        win_agent.tries += 1
         if F > best_F:
-            best_F = F
-            best_config = winning_config
-            winning_agent.wins += 1
+            best_F, best_config = F, win_config
+            win_agent.wins += 1
+        win_agent.mark_verdict(True, "won_auction", won=True, F=F, auction=name, price=price)
 
-        history.append({
-            "step": step,
-            "agent": winning_agent.name,
-            "F": F,
-            "best_F": best_F,
-            "hr": hit_ratio
-        })
-        llm_log.append({"step": step, "agent": winning_agent.name, "status": "accepted", "F": F})
+        history.append({"step": step, "agent": win_agent.name, "auction": name,
+                        "price": price, "F": F, "best_F": best_F,
+                        "hr": metrics["hit_ratio"], "unique_evals": oracle.calls})
+        critic_log.append({"ts": _ts(), "step": step, "agent": win_agent.name,
+                           "status": "accepted", "F": F, "auction": name,
+                           "candidate": win_config})
+        print(f"Шаг {step:3d} (оценок {oracle.calls:3d}) | {name:11} | победил: "
+              f"{win_agent.name:6} | F={F:+.5f} | Best_F={best_F:+.5f}")
 
-        print(f"Шаг {step:2d} (вызов {oracle_calls:2d}) | "
-              f"Победил: {winning_agent.name:6} | F={F:+.5f} | HR={hit_ratio:.4f} | Best_F={best_F:+.5f}")
+    elapsed = time.perf_counter() - t0
+    if oracle.calls < budget:
+        print(f"[!] Бюджет не исчерпан: {oracle.calls}/{budget} оценок за {step} шагов")
 
-    # Сохранение результатов
-    pd.DataFrame(history).to_csv("lab1_history.csv", index=False)
-    Path("llm-log.jsonl").write_text("\n".join(json.dumps(x, ensure_ascii=False) for x in llm_log))
+    pd.DataFrame(history).to_csv(out_dir / "lab1_history.csv", index=False)
+    llm_log = llm_agent.llm_log if llm_agent else []
+    (out_dir / "llm-log.jsonl").write_text(
+        "\n".join(json.dumps(x, ensure_ascii=False, default=str) for x in llm_log),
+        encoding="utf-8")
+    (out_dir / "critic-log.jsonl").write_text(
+        "\n".join(json.dumps(x, ensure_ascii=False, default=str) for x in critic_log),
+        encoding="utf-8")
 
-    print(f"\n{'='*80}")
-    print(f"Готово! Лучший F: {best_F:+.5f}")
-    print(f"Лучшая конфигурация: {best_config}")
-    print(f"Всего шагов: {step}, реальных вызовов оракула: {oracle_calls}")
-    print(f"{'='*80}")
+    rejected = [r for r in critic_log if r["status"] == "rejected"]
+    llm_stats = llm_agent.get_stats() if llm_agent else {}
+    summary = {
+        "seed": seed, "auction_type": auction_type, "use_llm": use_llm,
+        "llm_real": use_llm, "budget": budget, "evals": oracle.calls, "steps": step,
+        "best_F": None if best_config is None else best_F,
+        "best_config": best_config, "time_s": elapsed,
+        "critic_rejected": len(rejected),
+        "critic_reject_reasons": dict(Counter(r["reason"] for r in rejected)),
+        "wins_by_agent": dict(Counter(h["agent"] for h in history)),
+        "llm": llm_stats,
+    }
+    (out_dir / "summary.json").write_text(
+        json.dumps(summary, indent=2, ensure_ascii=False, default=str), encoding="utf-8")
+    if llm_agent:
+        (out_dir / "llm_stats.json").write_text(
+            json.dumps(llm_stats, indent=2, ensure_ascii=False), encoding="utf-8")
 
-    return history, best_config
+    plot_lab1(history, out_dir, seed, auction_type)
+    print(f"\nГотово. Лучший F (tuning): {best_F:+.5f}, конфигурация: {best_config}")
+    print(f"Шагов: {step}, уникальных оценок: {oracle.calls}, время: {elapsed:.1f} с, "
+          f"отклонено критиком: {len(rejected)}")
+    return history, best_config, out_dir
+
+
+def plot_lab1(history: List[dict], out_dir: Path, seed: int, auction_type: str):
+    if not history:
+        return
+    df = pd.DataFrame(history)
+    fig, (ax1, ax2) = plt.subplots(1, 2, figsize=(14, 6))
+    ax1.plot(df["unique_evals"], df["best_F"], marker="o", linewidth=2, markersize=4)
+    ax1.set_xlabel("Уникальных оценок")
+    ax1.set_ylabel("Best_F (tuning)")
+    ax1.set_title("Динамика лучшего F")
+    ax1.grid(True, alpha=0.3)
+    counts = df["agent"].value_counts()
+    ax2.bar(counts.index, counts.values, edgecolor="black")
+    ax2.set_title("Победы агентов")
+    ax2.set_ylabel("Раундов")
+    fig.suptitle(f"ЛБ1: аукцион={auction_type}, seed={seed}")
+    fig.tight_layout()
+    fig.savefig(Path(out_dir) / "lab1_results.png", dpi=150)
+    plt.close(fig)

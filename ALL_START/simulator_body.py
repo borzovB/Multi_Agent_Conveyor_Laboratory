@@ -428,7 +428,7 @@ class HintMixin:
             g["t_l"], g["pred_l"],
             getattr(args, "hint_period_s", 5.0),
             getattr(args, "hint_latency_s", 0.0),
-            g["pred_med"]
+            g.get("pred_med", 0.0)
         )
         self._i = 0
 
@@ -1086,7 +1086,7 @@ def hybrid_gains(summ: pd.DataFrame, detail: float) -> pd.DataFrame:
 
 def hybrid_sweep(groups, args, frac=0.05, bases=("LRU", "FIFO", "ARC", "2Q", "LIRS"),
                  Ks=(1, 4, 16, 64), Ts=(0.0, 5.0, 60.0), modes=("hard", "soft_weighted", "rank_fusion")):
-    """Сетка по K, T и режимам гибрида."""
+    # Сетка по K, T и режимам гибрида
     rows = []
     for gname, g in groups.items():
         cap = max(1, int(round(g["uniq"] * frac)))
