@@ -1,0 +1,68 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "cache-advisor-proposal",
+  "type": "object",
+  "required": [
+    "kind",
+    "agent",
+    "problem",
+    "candidate",
+    "bid"
+  ],
+  "properties": {
+    "kind": {
+      "const": "proposal"
+    },
+    "agent": {
+      "type": "string"
+    },
+    "problem": {
+      "const": "page-cache-ensemble"
+    },
+    "candidate": {
+      "type": "object",
+      "required": [
+        "hint_k",
+        "hint_period_s",
+        "hybrid_alpha",
+        "rrf_k",
+        "vote_w"
+      ],
+      "properties": {
+        "hint_k": {
+          "type": "int",
+          "minimum": 2,
+          "maximum": 512
+        },
+        "hint_period_s": {
+          "type": "float",
+          "minimum": 0.1,
+          "maximum": 60.0
+        },
+        "hybrid_alpha": {
+          "type": "float",
+          "minimum": 0.0,
+          "maximum": 1.0
+        },
+        "rrf_k": {
+          "type": "int",
+          "minimum": 10,
+          "maximum": 100
+        },
+        "vote_w": {
+          "type": "float",
+          "minimum": 0.0,
+          "maximum": 1.0
+        }
+      }
+    },
+    "bid": {
+      "type": "number",
+      "minimum": 0,
+      "maximum": 1
+    },
+    "reason": {
+      "type": "string"
+    }
+  }
+}

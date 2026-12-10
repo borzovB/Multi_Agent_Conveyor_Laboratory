@@ -11,7 +11,6 @@ from types import SimpleNamespace
 from typing import Any, Dict, List, Optional, Tuple
 
 import matplotlib
-matplotlib.use("Agg")
 import matplotlib.pyplot as plt
 import numpy as np
 import pandas as pd
@@ -166,18 +165,34 @@ class ExpertAgent(Agent):
 class LLMAgent(Agent):
     """LLM-агент. Без Ollama не запускается: заглушки нет, чтобы не выдавать её за LLM."""
 
-    def __init__(self, name: str = "llm", seed: int = 42):
+    def __init__(self, name: str = "llm", seed: int = 42, strict: bool = True):
         super().__init__(name)
         self.seed = int(seed)
         self.url = CFG.OLLAMA_URL
         self.model = CFG.OLLAMA_MODEL
         self.timeout = CFG.OLLAMA_TIMEOUT
-        if not self._check_ollama():
-            raise RuntimeError(f"Ollama или модель {self.model} недоступны. Запустите Ollama.")
+        self.degraded = False
         self.llm_log: List[Dict[str, Any]] = []
         self.real_calls = 0
         self.errors = 0
         self._cur: Dict[str, Any] = {}
+
+        if not self._check_ollama():
+            if strict:
+                raise RuntimeError(f"Ollama или модель {self.model} недоступны. Запустить Ollama.")
+            else:
+                # Деградация: агент помечается как недоступный, но не падает
+                self.degraded = True
+                self.llm_log.append({
+                    "ts": _ts(),
+                    "model": self.model,
+                    "prompt": None,
+                    "response": None,
+                    "accepted": False,
+                    "reason": "ollama_unavailable_at_init",
+                })
+                print(f"[LLMAgent]  Ollama недоступна → режим деградации (агент будет молчать)")
+                return
         print(f"[LLMAgent] Ollama доступна, использую {self.model}")
 
     def _check_ollama(self) -> bool:
@@ -258,6 +273,8 @@ class LLMAgent(Agent):
                 "reason": str(data.get("reason", "llm_generated"))}
 
     def propose(self, best_known, step: int = 0) -> Optional[dict]:
+        if self.degraded:
+            return None  # В режиме деградации агент не генерирует кандидатов
         text = self._ask(self._build_prompt(best_known, step), step)
         if text is None:
             return None
@@ -328,7 +345,7 @@ _ROTATE = ["english", "first_price", "vickrey"]
 
 def run_lab1(g, cap: int, base_hr: float, budget: int = 50, seed: int = 42,
              out_dir: Optional[Path] = None, use_llm: bool = True,
-             auction_type: str = "rotate") -> Tuple[List[dict], Optional[dict], Path]:
+             auction_type: str = "rotate", strict_llm: bool = True) -> Tuple[List[dict], Optional[dict], Path]:
     """
     Аукцион на tuning-группе. budget — число УНИКАЛЬНЫХ оценок оракула.
     Все кандидаты привязываются к общей сетке (co.snap) до оценки.
@@ -348,9 +365,20 @@ def run_lab1(g, cap: int, base_hr: float, budget: int = 50, seed: int = 42,
 
     agents: List[Agent] = [RandomAgent("random"), LocalAgent("local"), ExpertAgent("expert")]
     llm_agent: Optional[LLMAgent] = None
+    degraded = False
+
     if use_llm:
-        llm_agent = LLMAgent("llm", seed=seed)
-        agents.append(llm_agent)
+        try:
+            llm_agent = LLMAgent("llm", seed=seed, strict=strict_llm)
+            agents.append(llm_agent)
+            if llm_agent.degraded:
+                degraded = True
+                use_llm = False
+                print(f"[!] LLM в режиме деградации. Прогон продолжится без LLM.")
+        except RuntimeError as e:
+            print(f"[!] LLM недоступна: {e}. Деградация к режиму без LLM.")
+            degraded = True
+            use_llm = False
 
     best_F, best_config = -math.inf, None
     history: List[dict] = []
@@ -427,10 +455,17 @@ def run_lab1(g, cap: int, base_hr: float, budget: int = 50, seed: int = 42,
     rejected = [r for r in critic_log if r["status"] == "rejected"]
     llm_stats = llm_agent.get_stats() if llm_agent else {}
     summary = {
-        "seed": seed, "auction_type": auction_type, "use_llm": use_llm,
-        "llm_real": use_llm, "budget": budget, "evals": oracle.calls, "steps": step,
+        "seed": seed,
+        "auction_type": auction_type,
+        "use_llm": use_llm,
+        "llm_real": use_llm and not degraded,
+        "degraded": degraded,
+        "budget": budget,
+        "evals": oracle.calls,
+        "steps": step,
         "best_F": None if best_config is None else best_F,
-        "best_config": best_config, "time_s": elapsed,
+        "best_config": best_config,
+        "time_s": elapsed,
         "critic_rejected": len(rejected),
         "critic_reject_reasons": dict(Counter(r["reason"] for r in rejected)),
         "wins_by_agent": dict(Counter(h["agent"] for h in history)),
@@ -466,4 +501,5 @@ def plot_lab1(history: List[dict], out_dir: Path, seed: int, auction_type: str):
     fig.suptitle(f"ЛБ1: аукцион={auction_type}, seed={seed}")
     fig.tight_layout()
     fig.savefig(Path(out_dir) / "lab1_results.png", dpi=150)
+    plt.show()
     plt.close(fig)

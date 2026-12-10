@@ -1,0 +1,33 @@
+{
+  "seed": 999,
+  "auction_type": "rotate",
+  "use_llm": false,
+  "llm_real": false,
+  "degraded": true,
+  "budget": 50,
+  "evals": 50,
+  "steps": 84,
+  "best_F": 0.023079999999999993,
+  "best_config": {
+    "hint_k": 256,
+    "hint_period_s": 0.1,
+    "hybrid_alpha": 0.5,
+    "rrf_k": 20,
+    "vote_w": 0.6
+  },
+  "time_s": 718.899124299991,
+  "critic_rejected": 0,
+  "critic_reject_reasons": {},
+  "wins_by_agent": {
+    "random": 37,
+    "local": 47
+  },
+  "llm": {
+    "real_calls": 0,
+    "errors": 0,
+    "log_entries": 1,
+    "accepted": 0,
+    "rejected": 1,
+    "won": 0
+  }
+}

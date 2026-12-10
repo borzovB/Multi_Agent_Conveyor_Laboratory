@@ -11,9 +11,18 @@ from typing import Any, Dict, List, Optional, Tuple
 import numpy as np
 import pandas as pd
 import requests
+import matplotlib.pyplot as plt
 
 from config import CFG
+from config import CFG
 import common_objective as co
+
+# Импорт общего критика из ЛБ1 для проверки кандидатов
+try:
+    from multi_agent_pipeline_lb_1 import critic as _critic
+except ImportError:
+    _critic = None
+    print("[!] Не удалось импортировать critic из lb_1, используется встроенная проверка")
 
 GENE_ORDER = list(CFG.SPACE.keys())
 EPS = 1e-12
@@ -156,8 +165,17 @@ class LLMStartAgent:
         self.url = CFG.OLLAMA_URL
         self.model = CFG.OLLAMA_MODEL
         self.timeout = CFG.OLLAMA_TIMEOUT
+        self.degraded = False
         if not self._check():
-            raise RuntimeError(f"Ollama или модель {self.model} недоступны.")
+            self.degraded = True
+            self.log.append({
+                "ts": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()),
+                "model": self.model, "step": 0, "prompt": None,
+                "response": None, "accepted": False,
+                "reason": "ollama_unavailable_at_init",
+            })
+            print(f"[LLMStartAgent]  Ollama недоступна -> режим деградации")
+            return
         self.log: List[Dict[str, Any]] = []
         print(f"[LLMStartAgent] Ollama доступна, использую {self.model}")
 
@@ -206,6 +224,7 @@ class LLMStartAgent:
         return "\n".join(lines) + "\n"
 
     def _parse(self, text: str, genes: Genes) -> List[tuple]:
+        """Парсит ответ LLM и проверяет кандидатов через общий critic."""
         s, e = text.find("{"), text.rfind("}") + 1
         if s < 0 or e <= s:
             return []
@@ -218,36 +237,81 @@ class LLMStartAgent:
             return []
         out = []
         for p in props:
-            if not isinstance(p, dict) or not all(k in p for k in GENE_ORDER):
+            if not isinstance(p, dict):
                 continue
+            # Проверяем, что все параметры из GENE_ORDER присутствуют
+            if not all(k in p for k in GENE_ORDER):
+                continue
+            # Приводим типы
             try:
                 cand = {k: (int(p[k]) if CFG.SPACE[k]["type"] == "int" else float(p[k]))
                         for k in GENE_ORDER}
             except (TypeError, ValueError):
                 continue
-            if any(not (CFG.SPACE[k]["min"] <= cand[k] <= CFG.SPACE[k]["max"])
-                   for k in GENE_ORDER):
+
+            # Проверяем через общий critic (если доступен)
+            if _critic is not None:
+                msg = {
+                    "kind": "proposal",
+                    "agent": "llm-start",
+                    "problem": CFG.PROBLEM_NAME,
+                    "candidate": cand,
+                    "bid": 0.5,
+                }
+                ok, reason, valid_c = _critic(msg)
+                if not ok:
+                    continue
+                cand = valid_c  # Используем проверенный кандидат
+
+            # Привязываем к сетке
+            try:
+                geno = genes.encode(cand)
+                if geno not in out:
+                    out.append(geno)
+            except (ValueError, KeyError):
+                # Кандидат не попадает в сетку — пропускаем
                 continue
-            geno = genes.encode(cand)
-            if geno not in out:
-                out.append(geno)
         return out
 
-    def starts(self, genes: Genes, n: int, samples: int = 5) -> List[tuple]:
+    def starts(self, genes: Genes, n: int, samples: int = 5,
+               rng: Optional[random.Random] = None) -> List[tuple]:
+        """Генерирует n стартовых точек. При деградации или отсутствии валидных ответов — random."""
+        rng = rng or random.Random(0)
+
+        # 1. Режим деградации: сразу random, без запросов к LLM
+        if self.degraded:
+            print(f"[LLMStartAgent] Деградация: генерирую {n} случайных стартов")
+            return [genes.random_geno(rng) for _ in range(n)]
+
         prompt = self._prompt(n)
         out: List[tuple] = []
+
         for s in range(samples):
             if len(out) >= n:
                 break
             text = self._ask(prompt, s)
             if text is None:
                 continue
+
             got = self._parse(text, genes)
-            self.log[-1].update(accepted=bool(got),
-                                reason="ok" if got else "no_valid_points")
+
+            # Безопасное обновление лога (проверка, что log не пуст)
+            if self.log:
+                self.log[-1].update(accepted=bool(got),
+                                    reason="ok" if got else "no_valid_points")
+
             for g in got:
                 if g not in out:
                     out.append(g)
+
+        # 2. Fallback: если LLM не выдала достаточно точек — добираем случайными
+        if len(out) < n:
+            print(f"[LLMStartAgent] LLM выдала {len(out)} точек, добираю {n - len(out)} случайных")
+            while len(out) < n:
+                g = genes.random_geno(rng)
+                if g not in out:
+                    out.append(g)
+
         return out[:n]
 
 
@@ -259,27 +323,65 @@ def run_lab(fn, genes: Genes, runs: int, iters: int, base_seed: int, budget: int
     """
     runs прогонов с seed = base_seed + r. Каждый прогон алгоритма — не больше budget
     уникальных оценок. Режимы: random_start (всегда) и llm_start (если use_llm).
+    При недоступности LLM — деградация к random_start.
     """
     out = Path(out_dir)
     out.mkdir(parents=True, exist_ok=True)
 
     modes = ["random_start"]
     llm_starts: List[tuple] = []
+    degraded = False
+
     if use_llm:
-        agent = LLMStartAgent(seed=base_seed)
-        llm_starts = agent.starts(genes, n=runs)
-        (out / "llm-log.jsonl").write_text(
-            "\n".join(json.dumps(x, ensure_ascii=False, default=str) for x in agent.log),
-            encoding="utf-8")
-        if not llm_starts:
-            raise RuntimeError("LLM не выдала ни одной валидной стартовой точки")
-        print(f"[lab2] LLM: валидных стартовых точек {len(llm_starts)} (нужно {runs})")
-        modes.append("llm_start")
+        # Создаём RNG для воспроизводимости
+        rng = random.Random(f"llm-fallback-{base_seed}")
+
+        try:
+            agent = LLMStartAgent(seed=base_seed)
+        except RuntimeError as e:
+            # Деградация: LLM недоступна
+            print(f"[!] LLM недоступна: {e}. Деградация к random_start.")
+            degraded = True
+            agent = None
+
+        if agent is not None:
+            # Передаём rng для случайных стартов при деградации
+            llm_starts = agent.starts(genes, n=runs, rng=rng)
+
+            # Сохраняем журнал LLM
+            (out / "llm-log.jsonl").write_text(
+                "\n".join(json.dumps(x, ensure_ascii=False, default=str) for x in agent.log),
+                encoding="utf-8")
+
+            # Проверяем деградацию агента
+            if agent.degraded:
+                degraded = True
+                print(f"[!] LLM в режиме деградации. Используем random старты.")
+            elif not llm_starts:
+                # LLM не выдала валидных точек — fallback к random
+                print(f"[!] LLM не выдала валидных точек, используем random старты")
+                llm_starts = [genes.random_geno(rng) for _ in range(runs)]
+                degraded = True
+            else:
+                print(f"[lab2] LLM: валидных стартовых точек {len(llm_starts)} (нужно {runs})")
+                modes.append("llm_start")
+
+    # Сохраняем метаданные прогона
+    (out / "run_metadata.json").write_text(
+        json.dumps({
+            "degraded": degraded,
+            "use_llm": use_llm,
+            "base_seed": base_seed,
+            "runs": runs,
+            "budget": budget,
+            "iters": iters,
+        }, indent=2, ensure_ascii=False),
+        encoding="utf-8")
 
     variants = (
-        [("tabu", f"k={k}", {"tenure": k}) for k in tenures]
-        + [("sa", f"T0={m}x,alpha={a}", {"T0m": m, "alpha": a}) for m in T0_mults for a in alphas]
-        + [("hill", "steepest", {})]
+            [("tabu", f"k={k}", {"tenure": k}) for k in tenures]
+            + [("sa", f"T0={m}x,alpha={a}", {"T0m": m, "alpha": a}) for m in T0_mults for a in alphas]
+            + [("hill", "steepest", {})]
     )
 
     rows = []
@@ -311,4 +413,33 @@ def run_lab(fn, genes: Genes, runs: int, iters: int, base_seed: int, budget: int
 
     df = pd.DataFrame(rows)
     df.to_csv(out / "lab2_runs.csv", index=False)
+
+    plot_lab2(df, out)
     return df
+
+def plot_lab2(df: pd.DataFrame, out_dir: Path):
+    """График сходимости: лучший F по итерациям для каждого алгоритма."""
+    if df.empty:
+        return
+    out_dir = Path(out_dir)
+    out_dir.mkdir(parents=True, exist_ok=True)
+
+    for mode in df["method"].unique():
+        sub = df[df["method"] == mode]
+        fig, ax = plt.subplots(figsize=(12, 6))
+        for algo in sub["algo"].unique():
+            algo_sub = sub[sub["algo"] == algo]
+            # Группируем по variant и seed, берём среднее по seed
+            for variant in algo_sub["variant"].unique():
+                vsub = algo_sub[algo_sub["variant"] == variant]
+                mean_f = vsub.groupby("seed")["tune_F"].mean()
+                ax.plot(mean_f.values, label=f"{algo}/{variant}")
+        ax.set_xlabel("Прогон (seed)")
+        ax.set_ylabel("Лучший F (tune)")
+        ax.set_title(f"ЛБ2: режим {mode}")
+        ax.legend(fontsize=8)
+        ax.grid(True, alpha=0.3)
+        fig.tight_layout()
+        fig.savefig(out_dir / f"lab2_convergence_{mode}.png", dpi=150)
+        plt.show()
+        plt.close(fig)

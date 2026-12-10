@@ -22,12 +22,15 @@ CFG = SimpleNamespace(
 
     PROBLEM_NAME="page-cache-ensemble",
 
+    # Сетка для ЛБ1 и ЛБ2 (одна и та же). Значения внутри SPACE.
+    # Экспертные конфигурации ЛБ1 входят в сетку: hint_k 32/128, hint_period_s 5.0/60.0,
+    # hybrid_alpha 0.5, rrf_k 60/10, vote_w 0.5.
     DEFAULT_GRID={
-        "hint_k": [2, 32, 128],
-        "hint_period_s": [0.1, 5.0, 60.0],
-        "hybrid_alpha": [0.0, 0.5, 1.0],
-        "rrf_k": [10, 60],
-        "vote_w": [0.0, 0.5, 1.0],
+        "hint_k": [2, 4, 8, 16, 32, 64, 128, 256, 512],
+        "hint_period_s": [0.1, 0.2, 0.5, 1.0, 2.0, 5.0, 10.0, 30.0, 60.0],
+        "hybrid_alpha": [0.0, 0.1, 0.2, 0.3, 0.4, 0.5, 0.6, 0.7, 0.8, 0.9, 1.0],
+        "rrf_k": [10, 20, 30, 40, 50, 60, 70, 80, 90, 100],
+        "vote_w": [0.0, 0.1, 0.2, 0.3, 0.4, 0.5, 0.6, 0.7, 0.8, 0.9, 1.0],
     },
 
     TRACE_PATH="./data/trace_nk.csv",
@@ -45,13 +48,13 @@ CFG = SimpleNamespace(
     # Лабораторная 2
     DEFAULT_SEEDS_LB2=tuple(range(42, 52)),
     DEFAULT_RUNS_LB2=10,
-    DEFAULT_ITERS_LB2=1000,
+    DEFAULT_ITERS_LB2=10000,
     DEFAULT_TENURES=(5, 10, 20),
     DEFAULT_T0_MULTS=(10, 100, 1000),
     DEFAULT_ALPHAS=(0.90, 0.95, 0.99),
 
     # Лабораторная 3
-    DEFAULT_SEEDS_LB3=(42, 43, 44, 45, 46),
+    DEFAULT_SEEDS_LB3=(42, 43, 44, 45, 46, 47, 48, 49, 50, 51, 52),
     DEFAULT_RUNS_LB3=5,
     DEFAULT_GENS_LB3=50,
     DEFAULT_POP_LB3=60,
