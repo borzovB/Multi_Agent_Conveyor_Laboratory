@@ -14,7 +14,6 @@ import requests
 import matplotlib.pyplot as plt
 
 from config import CFG
-from config import CFG
 import common_objective as co
 
 # Импорт общего критика из ЛБ1 для проверки кандидатов
@@ -49,12 +48,19 @@ class Genes:
     def random_geno(self, rng: random.Random) -> tuple:
         return tuple(rng.randrange(s) for s in self.sizes)
 
-    def neighbors(self, geno) -> list:
+    def neighbors(self, geno, rng=None, max_n=None) -> list:
+        """Возвращает соседей. Если max_n задан — случайную выборку (для экономии бюджета)."""
         out = []
         for d, s in enumerate(self.sizes):
             for v in range(s):
                 if v != geno[d]:
                     out.append((d, geno[d], v, geno[:d] + (v,) + geno[d + 1:]))
+
+        if max_n is not None and len(out) > max_n:
+            if rng is None:
+                rng = random.Random(0)
+            out = rng.sample(out, max_n)
+
         return out
 
 
@@ -84,32 +90,40 @@ class GenoEval:
         return [self.f(g) for g in genos]
 
 
-# ---------- Алгоритмы ----------
+# ---------- Алгоритмы (с возвратом истории для графика) ----------
 
-def hill_climb(ev: GenoEval, start, iters: int):
+def hill_climb(ev: GenoEval, start, iters: int, max_n=10, history=None, seed: int = 0):
+    """Жадный спуск. history — список (evals_count, best_f) для графика."""
     x = start
     fx = ev.f(x)
+    rng = random.Random(f"hill-{seed}")
+    if history is not None:
+        history.append((len(ev.vals), ev.best_f))
     for _ in range(iters):
-        nb = ev.genes.neighbors(x)
+        nb = ev.genes.neighbors(x, rng=rng, max_n=max_n)
         fs = ev.f_many([n[3] for n in nb])
         i = int(np.argmax(fs))
         if fs[i] <= fx + EPS:
             break
         x, fx = nb[i][3], fs[i]
+        if history is not None:
+            history.append((len(ev.vals), ev.best_f))
 
 
-def tabu_search(ev: GenoEval, start, iters: int, tenure: int, seed: int):
+def tabu_search(ev: GenoEval, start, iters: int, tenure: int, seed: int, max_n=10, history=None):
     rng = random.Random(f"tabu-{seed}")
     x = start
     fx = ev.f(x)
     expiry: Dict[tuple, int] = {}
+    if history is not None:
+        history.append((len(ev.vals), ev.best_f))
     for it in range(iters):
-        nb = ev.genes.neighbors(x)
+        nb = ev.genes.neighbors(x, rng=rng, max_n=max_n)
         fs = ev.f_many([n[3] for n in nb])
         top, top_f = [], -math.inf
         for i, (d, old, new, y) in enumerate(nb):
             tabu = expiry.get((d, new), -1) > it
-            if tabu and fs[i] <= ev.best_f + EPS:      # аспирация: запрет снимается, если лучше рекорда
+            if tabu and fs[i] <= ev.best_f + EPS:
                 continue
             if fs[i] > top_f + EPS:
                 top, top_f = [i], fs[i]
@@ -117,21 +131,27 @@ def tabu_search(ev: GenoEval, start, iters: int, tenure: int, seed: int):
                 top.append(i)
         if top:
             i = rng.choice(top)
-        else:   # все ходы запрещены: берём ход с самым старым запретом
+        else:
             i = min(range(len(nb)),
                     key=lambda j: (expiry.get((nb[j][0], nb[j][2]), -1), -fs[j]))
         d, old, new, y = nb[i]
         expiry[(d, old)] = it + tenure
         x, fx = y, fs[i]
+        if history is not None:
+            history.append((len(ev.vals), ev.best_f))
 
 
-def simulated_annealing(ev: GenoEval, start, iters: int, T0: float, alpha: float, seed: int):
+def simulated_annealing(ev: GenoEval, start, iters: int, T0: float, alpha: float, seed: int,
+                        max_n=None, history=None):
+    """SA оценивает 1 соседа за итерацию. max_n не используется."""
     rng = random.Random(f"sa-{seed}")
     sizes = ev.genes.sizes
     movable = [d for d, s in enumerate(sizes) if s > 1]
     x = start
     fx = ev.f(x)
     T = T0
+    if history is not None:
+        history.append((len(ev.vals), ev.best_f))
     for _ in range(iters):
         d = rng.choice(movable)
         v = rng.randrange(sizes[d] - 1)
@@ -142,9 +162,11 @@ def simulated_annealing(ev: GenoEval, start, iters: int, T0: float, alpha: float
         if delta >= 0 or (T > 1e-300 and rng.random() < math.exp(delta / T)):
             x, fx = y, fy
         T *= alpha
+        if history is not None:
+            history.append((len(ev.vals), ev.best_f))
 
 
-def estimate_delta(fn, genes: Genes, seed: int = 42, n: int = 200) -> float:
+def estimate_delta(fn, genes: Genes, seed: int = 42, n: int = 30) -> float:
     """Единица температуры T_0. Предварительный шаг, в бюджет прогонов не входит."""
     rng = random.Random(f"delta-{seed}")
     ds = []
@@ -157,7 +179,7 @@ def estimate_delta(fn, genes: Genes, seed: int = 42, n: int = 200) -> float:
     return float(np.mean(ds)) if ds else 1.0
 
 
-# ---------- LLM: стартовые точки (обязательный режим, без заглушки) ----------
+# ---------- LLM: стартовые точки ----------
 
 class LLMStartAgent:
     def __init__(self, seed: int):
@@ -166,6 +188,8 @@ class LLMStartAgent:
         self.model = CFG.OLLAMA_MODEL
         self.timeout = CFG.OLLAMA_TIMEOUT
         self.degraded = False
+        self.log: List[Dict[str, Any]] = []  # ← ПЕРЕМЕЩЕНО В НАЧАЛО (исправлен баг)
+
         if not self._check():
             self.degraded = True
             self.log.append({
@@ -174,9 +198,8 @@ class LLMStartAgent:
                 "response": None, "accepted": False,
                 "reason": "ollama_unavailable_at_init",
             })
-            print(f"[LLMStartAgent]  Ollama недоступна -> режим деградации")
+            print(f"[LLMStartAgent] Ollama недоступна → режим деградации")
             return
-        self.log: List[Dict[str, Any]] = []
         print(f"[LLMStartAgent] Ollama доступна, использую {self.model}")
 
     def _check(self) -> bool:
@@ -224,7 +247,6 @@ class LLMStartAgent:
         return "\n".join(lines) + "\n"
 
     def _parse(self, text: str, genes: Genes) -> List[tuple]:
-        """Парсит ответ LLM и проверяет кандидатов через общий critic."""
         s, e = text.find("{"), text.rfind("}") + 1
         if s < 0 or e <= s:
             return []
@@ -239,17 +261,14 @@ class LLMStartAgent:
         for p in props:
             if not isinstance(p, dict):
                 continue
-            # Проверяем, что все параметры из GENE_ORDER присутствуют
             if not all(k in p for k in GENE_ORDER):
                 continue
-            # Приводим типы
             try:
                 cand = {k: (int(p[k]) if CFG.SPACE[k]["type"] == "int" else float(p[k]))
                         for k in GENE_ORDER}
             except (TypeError, ValueError):
                 continue
 
-            # Проверяем через общий critic (если доступен)
             if _critic is not None:
                 msg = {
                     "kind": "proposal",
@@ -261,24 +280,20 @@ class LLMStartAgent:
                 ok, reason, valid_c = _critic(msg)
                 if not ok:
                     continue
-                cand = valid_c  # Используем проверенный кандидат
+                cand = valid_c
 
-            # Привязываем к сетке
             try:
                 geno = genes.encode(cand)
                 if geno not in out:
                     out.append(geno)
             except (ValueError, KeyError):
-                # Кандидат не попадает в сетку — пропускаем
                 continue
         return out
 
     def starts(self, genes: Genes, n: int, samples: int = 5,
                rng: Optional[random.Random] = None) -> List[tuple]:
-        """Генерирует n стартовых точек. При деградации или отсутствии валидных ответов — random."""
         rng = rng or random.Random(0)
 
-        # 1. Режим деградации: сразу random, без запросов к LLM
         if self.degraded:
             print(f"[LLMStartAgent] Деградация: генерирую {n} случайных стартов")
             return [genes.random_geno(rng) for _ in range(n)]
@@ -295,7 +310,6 @@ class LLMStartAgent:
 
             got = self._parse(text, genes)
 
-            # Безопасное обновление лога (проверка, что log не пуст)
             if self.log:
                 self.log[-1].update(accepted=bool(got),
                                     reason="ok" if got else "no_valid_points")
@@ -304,7 +318,6 @@ class LLMStartAgent:
                 if g not in out:
                     out.append(g)
 
-        # 2. Fallback: если LLM не выдала достаточно точек — добираем случайными
         if len(out) < n:
             print(f"[LLMStartAgent] LLM выдала {len(out)} точек, добираю {n - len(out)} случайных")
             while len(out) < n:
@@ -319,12 +332,8 @@ class LLMStartAgent:
 
 def run_lab(fn, genes: Genes, runs: int, iters: int, base_seed: int, budget: int,
             dbar: float, use_llm: bool, out_dir,
-            tenures=(5, 10, 20), T0_mults=(10, 100, 1000), alphas=(0.90, 0.95, 0.99)) -> pd.DataFrame:
-    """
-    runs прогонов с seed = base_seed + r. Каждый прогон алгоритма — не больше budget
-    уникальных оценок. Режимы: random_start (всегда) и llm_start (если use_llm).
-    При недоступности LLM — деградация к random_start.
-    """
+            tenures=(5, 10, 20), T0_mults=(10, 100, 1000), alphas=(0.90, 0.95, 0.99),
+            max_n=10) -> pd.DataFrame:
     out = Path(out_dir)
     out.mkdir(parents=True, exist_ok=True)
 
@@ -333,32 +342,26 @@ def run_lab(fn, genes: Genes, runs: int, iters: int, base_seed: int, budget: int
     degraded = False
 
     if use_llm:
-        # Создаём RNG для воспроизводимости
         rng = random.Random(f"llm-fallback-{base_seed}")
 
         try:
             agent = LLMStartAgent(seed=base_seed)
         except RuntimeError as e:
-            # Деградация: LLM недоступна
             print(f"[!] LLM недоступна: {e}. Деградация к random_start.")
             degraded = True
             agent = None
 
         if agent is not None:
-            # Передаём rng для случайных стартов при деградации
             llm_starts = agent.starts(genes, n=runs, rng=rng)
 
-            # Сохраняем журнал LLM
             (out / "llm-log.jsonl").write_text(
                 "\n".join(json.dumps(x, ensure_ascii=False, default=str) for x in agent.log),
                 encoding="utf-8")
 
-            # Проверяем деградацию агента
             if agent.degraded:
                 degraded = True
                 print(f"[!] LLM в режиме деградации. Используем random старты.")
             elif not llm_starts:
-                # LLM не выдала валидных точек — fallback к random
                 print(f"[!] LLM не выдала валидных точек, используем random старты")
                 llm_starts = [genes.random_geno(rng) for _ in range(runs)]
                 degraded = True
@@ -366,7 +369,6 @@ def run_lab(fn, genes: Genes, runs: int, iters: int, base_seed: int, budget: int
                 print(f"[lab2] LLM: валидных стартовых точек {len(llm_starts)} (нужно {runs})")
                 modes.append("llm_start")
 
-    # Сохраняем метаданные прогона
     (out / "run_metadata.json").write_text(
         json.dumps({
             "degraded": degraded,
@@ -375,6 +377,7 @@ def run_lab(fn, genes: Genes, runs: int, iters: int, base_seed: int, budget: int
             "runs": runs,
             "budget": budget,
             "iters": iters,
+            "max_n": max_n,
         }, indent=2, ensure_ascii=False),
         encoding="utf-8")
 
@@ -385,6 +388,9 @@ def run_lab(fn, genes: Genes, runs: int, iters: int, base_seed: int, budget: int
     )
 
     rows = []
+    # Собираем истории для итерационного графика: ключ = (algo, variant, mode, seed)
+    all_histories: Dict[tuple, List[tuple]] = {}
+
     for mode in modes:
         for r in range(runs):
             seed = base_seed + r
@@ -394,14 +400,16 @@ def run_lab(fn, genes: Genes, runs: int, iters: int, base_seed: int, budget: int
                 start = llm_starts[r % len(llm_starts)]
             for algo, label, kw in variants:
                 ev = GenoEval(fn, genes, budget)
+                history: List[tuple] = []
                 t0 = time.time()
                 try:
                     if algo == "tabu":
-                        tabu_search(ev, start, iters, kw["tenure"], seed)
+                        tabu_search(ev, start, iters, kw["tenure"], seed, max_n=max_n, history=history)
                     elif algo == "sa":
-                        simulated_annealing(ev, start, iters, kw["T0m"] * dbar, kw["alpha"], seed)
+                        simulated_annealing(ev, start, iters, kw["T0m"] * dbar, kw["alpha"], seed,
+                                            history=history)
                     else:
-                        hill_climb(ev, start, iters)
+                        hill_climb(ev, start, iters, max_n=max_n, history=history, seed=seed)
                 except BudgetExhausted:
                     pass
                 rows.append(dict(
@@ -409,16 +417,21 @@ def run_lab(fn, genes: Genes, runs: int, iters: int, base_seed: int, budget: int
                     tune_F=ev.best_f, evals=len(ev.vals), iters_to_best=ev.best_at,
                     seconds=time.time() - t0, best_g=ev.best_g,
                 ))
+                all_histories[(algo, label, mode, seed)] = history
             print(f"[lab2] {mode} seed={seed} готово")
 
     df = pd.DataFrame(rows)
     df.to_csv(out / "lab2_runs.csv", index=False)
 
-    plot_lab2(df, out)
+    # Рисуем оба графика
+    plot_lab2(df, out)                          # ваш график: по seed
+    plot_lab2_iterations(all_histories, out)    # новый график: по итерациям (бюджету)
+
     return df
 
+
 def plot_lab2(df: pd.DataFrame, out_dir: Path):
-    """График сходимости: лучший F по итерациям для каждого алгоритма."""
+    """Ваш существующий график: лучший F по seed для каждого алгоритма."""
     if df.empty:
         return
     out_dir = Path(out_dir)
@@ -429,7 +442,6 @@ def plot_lab2(df: pd.DataFrame, out_dir: Path):
         fig, ax = plt.subplots(figsize=(12, 6))
         for algo in sub["algo"].unique():
             algo_sub = sub[sub["algo"] == algo]
-            # Группируем по variant и seed, берём среднее по seed
             for variant in algo_sub["variant"].unique():
                 vsub = algo_sub[algo_sub["variant"] == variant]
                 mean_f = vsub.groupby("seed")["tune_F"].mean()
@@ -440,6 +452,59 @@ def plot_lab2(df: pd.DataFrame, out_dir: Path):
         ax.legend(fontsize=8)
         ax.grid(True, alpha=0.3)
         fig.tight_layout()
-        fig.savefig(out_dir / f"lab2_convergence_{mode}.png", dpi=150)
         plt.show()
+        fig.savefig(out_dir / f"lab2_by_seed_{mode}.png", dpi=150)
+        plt.close(fig)
+
+
+def plot_lab2_iterations(all_histories: Dict[tuple, List[tuple]], out_dir: Path):
+    """Новый график по §9.6 методички: F по числу уникальных оценок (бюджету)."""
+    if not all_histories:
+        return
+    out_dir = Path(out_dir)
+    out_dir.mkdir(parents=True, exist_ok=True)
+
+    # Группируем истории по (algo, variant, mode) и усредняем по seed
+    grouped: Dict[tuple, List[List[tuple]]] = {}
+    for (algo, variant, mode, seed), hist in all_histories.items():
+        key = (algo, variant, mode)
+        grouped.setdefault(key, []).append(hist)
+
+    for mode in sorted({m for (_, _, m) in grouped.keys()}):
+        fig, ax = plt.subplots(figsize=(12, 6))
+        for (algo, variant, m), histories in grouped.items():
+            if m != mode:
+                continue
+            # Выравниваем истории по числу оценок и усредняем
+            max_evals = max(max((h[0] for h in hist), default=0) for hist in histories)
+            if max_evals == 0:
+                continue
+            # Для каждого числа оценок от 0 до max_evals берём среднее best_f
+            xs, ys = [], []
+            for e in range(0, max_evals + 1):
+                vals = []
+                for hist in histories:
+                    # Берём best_f на момент e оценок (последнее значение <= e)
+                    best_for_e = -math.inf
+                    for ev_count, best_f in hist:
+                        if ev_count <= e:
+                            best_for_e = max(best_for_e, best_f)
+                        else:
+                            break
+                    if best_for_e > -math.inf:
+                        vals.append(best_for_e)
+                if vals:
+                    xs.append(e)
+                    ys.append(np.mean(vals))
+            if xs:
+                ax.plot(xs, ys, label=f"{algo}/{variant}", linewidth=1.5)
+
+        ax.set_xlabel("Число уникальных оценок (бюджет)")
+        ax.set_ylabel("Лучший F (tune)")
+        ax.set_title(f"ЛБ2: сходимость алгоритмов (режим {mode})")
+        ax.legend(fontsize=8, loc="lower right")
+        ax.grid(True, alpha=0.3)
+        fig.tight_layout()
+        plt.show()
+        fig.savefig(out_dir / f"lab2_convergence_{mode}.png", dpi=150)
         plt.close(fig)

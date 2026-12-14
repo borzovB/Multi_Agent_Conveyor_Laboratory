@@ -525,7 +525,16 @@ def warmup_grid(oracle: BatchOracle, genes_lists: Dict[str, List], desc: str = "
     if not todo:
         print(f"  [{desc}] Все {len(all_combos)} точек уже в кэше")
         return 0
-    print(f"  [{desc}] Прогрев {len(todo)} новых точек из {len(all_combos)}...")
+    # Полная сетка (98010 точек) при ~0.8с/вызов = ~21ч. Алгоритмы (PSO/GA/локальный
+    # поиск) исследуют пространство лениво через кэш оракула; прогрев нужен лишь для
+    # разнообразия стартовых точек — ограничиваем выборкой.
+    max_points = 400
+    if len(todo) > max_points:
+        import random as _r
+        todo = _r.Random(42).sample(todo, max_points)
+        print(f"  [{desc}] Прогрев {max_points} из {len(all_combos)} точек (выборка)...")
+    else:
+        print(f"  [{desc}] Прогрев {len(todo)} из {len(all_combos)} точек...")
     total = 0
     with ThreadPoolExecutor(max_workers=oracle.n_jobs) as ex:
         futures = {ex.submit(oracle.fn, c): c for c in todo}
@@ -588,8 +597,14 @@ class Swarm:
 class PSO(Swarm):
     name = "PSO"
 
-    def __init__(self, *args, c1: float = 2.0, c2: float = 2.0,
-                 w0: float = 0.9, w1: float = 0.4, vmax_frac: float = 0.2, **kwargs):
+    def __init__(self, *args, c1: float = None, c2: float = None,
+                 w0: float = None, w1: float = None, vmax_frac: float = None, **kwargs):
+        # §11.4: омега линейно 0.9→0.4, c1=c2=2.0, vmax=0.2(ub-lb) — из config.py
+        c1 = CFG.PSO_C1 if c1 is None else c1
+        c2 = CFG.PSO_C2 if c2 is None else c2
+        w0 = CFG.PSO_W_START if w0 is None else w0
+        w1 = CFG.PSO_W_END if w1 is None else w1
+        vmax_frac = CFG.PSO_VMAX_FRAC if vmax_frac is None else vmax_frac
         super().__init__(*args, **kwargs)
         self.c1, self.c2, self.w0, self.w1, self.vfrac = c1, c2, w0, w1, vmax_frac
 
@@ -625,9 +640,12 @@ class PSO(Swarm):
 class ACO(Swarm):
     name = "ACO"
 
-    def __init__(self, *args, levels: int = 50, rho: float = 0.1,
+    def __init__(self, *args, levels: int = None, rho: float = None,
                  elite: int = 3, q: float = 1.0, tau_min: float = 1e-6,
                  init_boost: float = 5.0, **kwargs):
+        # §11.4: K=50 уровней, испарение rho=0.1 — из config.py
+        levels = CFG.ACO_LEVELS if levels is None else levels
+        rho = CFG.ACO_RHO if rho is None else rho
         super().__init__(*args, **kwargs)
         self.levels, self.rho, self.elite = levels, rho, elite
         self.q, self.tau_min, self.init_boost = q, tau_min, init_boost
@@ -678,7 +696,7 @@ class GWO(Swarm):
         best_x, best_f = X[j].copy(), float(F[j])
         hist = []
         for it in range(self.iters):
-            a = 2.0 * (1.0 - it / self.iters)
+            a = CFG.GWO_A_START - (CFG.GWO_A_START - CFG.GWO_A_END) * it / self.iters
             order = np.argsort(F, kind="stable")
             leaders = [X[order[0]], X[order[1]], X[order[2]]]
             new = np.zeros_like(X)

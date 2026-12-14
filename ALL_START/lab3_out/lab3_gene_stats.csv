@@ -1,0 +1,7 @@
+seed,source,llm_calls,llm_accepted,fallback_to_random,edge_values_added
+42,grid,0,0,0,0
+43,grid,0,0,0,0
+42,blind,0,0,0,0
+43,blind,0,0,0,0
+42,llm,5,15,0,8
+43,llm,5,15,0,6

@@ -4,34 +4,34 @@
   "use_llm": true,
   "llm_real": true,
   "degraded": false,
-  "budget": 50,
-  "evals": 50,
-  "steps": 98,
-  "best_F": 0.025060000000000002,
+  "budget": 100,
+  "evals": 100,
+  "steps": 130,
+  "best_F": 0.0183,
   "best_config": {
     "hint_k": 256,
     "hint_period_s": 0.1,
-    "hybrid_alpha": 0.9,
-    "rrf_k": 80,
-    "vote_w": 0.3
+    "hybrid_alpha": 0.0,
+    "rrf_k": 50,
+    "vote_w": 1.0
   },
-  "time_s": 2115.078799199997,
+  "time_s": 1992.8854797999957,
   "critic_rejected": 2,
   "critic_reject_reasons": {
-    "invalid_hint_k": 1,
-    "invalid_hint_period_s": 1
+    "missing_param_hint_k": 1,
+    "invalid_rrf_k": 1
   },
   "wins_by_agent": {
-    "random": 25,
-    "local": 62,
-    "llm": 11
+    "random": 62,
+    "local": 19,
+    "llm": 49
   },
   "llm": {
-    "real_calls": 88,
-    "errors": 10,
-    "log_entries": 98,
-    "accepted": 86,
-    "rejected": 12,
-    "won": 11
+    "real_calls": 115,
+    "errors": 15,
+    "log_entries": 130,
+    "accepted": 113,
+    "rejected": 17,
+    "won": 49
   }
 }

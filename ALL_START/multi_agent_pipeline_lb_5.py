@@ -196,7 +196,15 @@ def warmup_grid(oracle: BatchOracle, genes_lists: Dict[str, List], desc: str = "
     if not todo:
         print(f"  [{desc}] Все {len(all_combos)} точек уже в кэше")
         return 0
-    print(f"  [{desc}] Прогрев {len(todo)} новых точек из {len(all_combos)}...")
+    # Полная сетка (98010 точек) при ~0.8с/вызов = ~21ч. Алгоритмы исследуют лениво
+    # через кэш оракула; прогрев ограничиваем выборкой для разнообразия стартов.
+    max_points = 400
+    if len(todo) > max_points:
+        import random as _r
+        todo = _r.Random(42).sample(todo, max_points)
+        print(f"  [{desc}] Прогрев {max_points} из {len(all_combos)} точек (выборка)...")
+    else:
+        print(f"  [{desc}] Прогрев {len(todo)} из {len(all_combos)} точек...")
     total = 0
     with ThreadPoolExecutor(max_workers=oracle.n_jobs) as ex:
         futures = {ex.submit(oracle.fn, c): c for c in todo}
@@ -529,13 +537,17 @@ class HostCfg:
     tourn: int = 3
     mode: str = "none"
     descent: str = "greedy"
-    ls_every: int = 5
-    stagn_gens: int = 5
-    ls_top: int = 1
+    ls_every: int = None          # из CFG.DEFAULT_LB5_LS_EVERY (5)
+    stagn_gens: int = None        # из CFG.DEFAULT_LB5_STAGN_GENS (5)
+    ls_top: int = None            # из CFG.DEFAULT_LB5_LS_TOP (1)
 
 
 def run_host(ev: GenoEval, cfg: HostCfg, seed: int,
              init: Optional[List[tuple]] = None) -> dict:
+    # §12: параметры встраивания LS — из config.py, а не хардкод (getattr с fallback — как в ЛБ3)
+    cfg.ls_every = getattr(CFG, "DEFAULT_LB5_LS_EVERY", 5) if cfg.ls_every is None else cfg.ls_every
+    cfg.stagn_gens = getattr(CFG, "DEFAULT_LB5_STAGN_GENS", 5) if cfg.stagn_gens is None else cfg.stagn_gens
+    cfg.ls_top = getattr(CFG, "DEFAULT_LB5_LS_TOP", 1) if cfg.ls_top is None else cfg.ls_top
     rng = random.Random(f"host-{seed}")
     desc_rng = random.Random(f"ls-{seed}")
     descend = DESCENTS[cfg.descent]

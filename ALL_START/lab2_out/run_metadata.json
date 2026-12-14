@@ -3,6 +3,7 @@
   "use_llm": true,
   "base_seed": 42,
   "runs": 10,
-  "budget": 50,
-  "iters": 10000
+  "budget": 100,
+  "iters": 2000,
+  "max_n": 10
 }

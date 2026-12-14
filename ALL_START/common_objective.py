@@ -14,7 +14,7 @@ BUDGET = CFG.DEFAULT_BUDGET_LB1                              # уникальн�
 SIM_SEED = 42
 
 _ARGS = SimpleNamespace(
-    group_col="auto", max_events=None, min_events=1000,
+    group_col="auto", max_events=30000, min_events=1000,
     cap_s=3600.0, warmup_frac=0.0, seed=SIM_SEED,
     ttl_s=3.0, t_hit_us=0.1, t_miss_us=100.0,
 )
@@ -47,7 +47,6 @@ def load_splits() -> dict:
     base_val = simulator_body.simulate_one(g_val, CFG.BASE_POLICY, cap, _ARGS)["hit_ratio"]
     return dict(tune=g_tune, val=g_val, cap=cap, base_tune=base_tune, base_val=base_val)
 
-
 def snap(candidate: dict) -> dict:
     """Привязка кандидата к общей сетке (ближайшее допустимое значение)."""
     out = {}
@@ -57,11 +56,13 @@ def snap(candidate: dict) -> dict:
     return out
 
 
-def make_objective(g, cap: int, base_hr: float):
-    """Единая целевая функция F = (HR - base) - GAMMA * FRAC / T для обеих лаб."""
+def make_objective(g, cap: int, base_hr: float, label: str = "tune"):
+    """Единая целевая функция F = (HR - base) - GAMMA * FRAC / T для всех лаб.
+    label ('tune'/'val') фиксирует ключ кэша, чтобы id(g) не переиспользовался
+    после сборки мусора и не возвращал протухшие результаты."""
     def fn(candidate: dict) -> dict:
         c = snap(candidate)
-        key = (id(g), cap, tuple(sorted(c.items())))
+        key = (label, cap, tuple(sorted(c.items())))
         if key in _MEMO:
             return _MEMO[key]
         sim = SimpleNamespace(

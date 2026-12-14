@@ -1,0 +1,16 @@
+{
+  "degraded": false,
+  "use_llm": true,
+  "seeds": [
+    42,
+    43
+  ],
+  "gens": 25,
+  "pop": 60,
+  "budget": 500,
+  "n_values": 3,
+  "experiments": [
+    "3B-4_memory",
+    "3B-5_gene_source"
+  ]
+}

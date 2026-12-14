@@ -4,23 +4,23 @@
   "use_llm": false,
   "llm_real": false,
   "degraded": false,
-  "budget": 50,
-  "evals": 50,
-  "steps": 217,
-  "best_F": 0.024939999999999993,
+  "budget": 100,
+  "evals": 100,
+  "steps": 200,
+  "best_F": 0.010433333333333338,
   "best_config": {
-    "hint_k": 256,
+    "hint_k": 32,
     "hint_period_s": 0.1,
     "hybrid_alpha": 0.6,
     "rrf_k": 80,
-    "vote_w": 0.1
+    "vote_w": 0.2
   },
-  "time_s": 833.8465329000028,
+  "time_s": 402.2708344999992,
   "critic_rejected": 0,
   "critic_reject_reasons": {},
   "wins_by_agent": {
-    "local": 186,
-    "random": 31
+    "local": 114,
+    "random": 86
   },
   "llm": {}
 }

@@ -1,8 +1,8 @@
 {
-  "real_calls": 73,
-  "errors": 9,
-  "log_entries": 82,
-  "accepted": 72,
-  "rejected": 10,
-  "won": 29
+  "real_calls": 154,
+  "errors": 8,
+  "log_entries": 162,
+  "accepted": 150,
+  "rejected": 12,
+  "won": 81
 }

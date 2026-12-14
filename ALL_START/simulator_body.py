@@ -34,14 +34,36 @@ from collections import OrderedDict
 from itertools import islice
 from pathlib import Path
 from types import SimpleNamespace
+
 import numpy as np
 import pandas as pd
-import pandas as pd
+import matplotlib
 import matplotlib.pyplot as plt
 import seaborn as sns
-from IPython.display import display, HTML
+
+# Надёжная активация inline-бэкенда в Jupyter.
+# Прежний вариант matplotlib.use("module://matplotlib_inline.backend_inline")
+# молча падал в except, если пакет matplotlib_inline не установлен или бэкенд
+# уже занят pyplot -> plt.show() рендерил в пустоту, а display() (таблица)
+# работал всегда. Поэтому графики не появлялись.
+# Магия %matplotlib inline срабатывает в любом Jupyter (classic/lab/notebook)
+# и устойчива к отсутствию module-backend'а.
+try:
+    from IPython.core.getipython import get_ipython
+    _ip = get_ipython()
+    if _ip is not None:
+        _ip.run_line_magic("matplotlib", "inline")
+except Exception:
+    pass
 
 warnings.filterwarnings("ignore")
+
+try:
+    from IPython.display import display, HTML
+    _IN_JUPYTER = True
+except ImportError:
+    _IN_JUPYTER = False
+
 
 CAP_S_DEFAULT = 3600.0
 PAGE_BYTES = 4096

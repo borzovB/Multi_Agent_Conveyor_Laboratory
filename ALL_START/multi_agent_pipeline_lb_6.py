@@ -206,7 +206,15 @@ def warmup_grid(oracle: BatchOracle, genes_lists: Dict[str, List], desc: str = "
     if not todo:
         print(f"  [{desc}] Все {len(all_combos)} точек уже в кэше")
         return 0
-    print(f"  [{desc}] Прогрев {len(todo)} новых точек из {len(all_combos)}...")
+    # Полная сетка (98010 точек) при ~0.8с/вызов = ~21ч. Алгоритмы исследуют лениво
+    # через кэш оракула; прогрев ограничиваем выборкой для разнообразия стартов.
+    max_points = 400
+    if len(todo) > max_points:
+        import random as _r
+        todo = _r.Random(42).sample(todo, max_points)
+        print(f"  [{desc}] Прогрев {max_points} из {len(all_combos)} точек (выборка)...")
+    else:
+        print(f"  [{desc}] Прогрев {len(todo)} из {len(all_combos)} точек...")
     total = 0
     with ThreadPoolExecutor(max_workers=oracle.n_jobs) as ex:
         futures = {ex.submit(oracle.fn, c): c for c in todo}
