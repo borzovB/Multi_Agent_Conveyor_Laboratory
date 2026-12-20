@@ -36,17 +36,17 @@ Git: не в репозитории или git не установлен
   GAMMA:                0.005
   BASE_POLICY:          LRU
   HYBRID_MODE:          ensemble
-  DEFAULT_SEEDS_LB1:    (42, 43, 44)
+  DEFAULT_SEEDS_LB1:    (42, 43, 44, 45, 46, 47, 48, 49, 50, 51)
   DEFAULT_SEEDS_LB2:    (42, 43, 44, 45, 46, 47, 48, 49, 50, 51)
-  DEFAULT_SEEDS_LB3:    (42, 43, 44, 45, 46)
-  DEFAULT_SEEDS_LB4_TRACK: (2000, 2001, 2002, 2003, 2004, 2005, 2006, 2007, 2008, 2009)
+  DEFAULT_SEEDS_LB3:    (42, 43, 44, 45, 46, 47, 48, 49, 50, 51)
+  DEFAULT_SEEDS_LB4_TRACK: (42, 43, 44, 45, 46, 47, 48, 49, 50, 51)
   DEFAULT_SEEDS_LB5:    (42, 43, 44, 45, 46, 47, 48, 49, 50, 51)
   DEFAULT_SEEDS_LB6:    (42, 43, 44, 45, 46, 47, 48, 49, 50, 51)
   DEFAULT_BUDGET_LB6:   2000
 
 Хеши данных (SHA-256):
-  trace (trace_nk.csv): 3a3dae91353ab42dc977d1fd301a8d6eb1eec2a404f0a7fee0f35434a6e50e08
-  pred  (pred_nk.npy): 62a47fbd66c0bc3e9181db367114365e7f7b4b4f399906d6871c40d2f9db0df4
+  trace (trace_nk.csv): 36c841ae37a5723f76825dc54d446234aae267e613cbbea7c7eef8e344e045a8
+  pred  (pred_nk.npy): 01291baf9cddc1f4045a66f05b8c026360ad46111f1dba94346cfd6f31fb88df
 
 Ollama:
   Версия:  ollama version is 0.40.21
@@ -120,5 +120,5 @@ tzdata                  2026.6
 urllib3                 2.8.0
 wcwidth                 0.9.4
 
-Дата и время сбора: 2026-12-09T03:06:09
+Дата и время сбора: 2026-12-18T21:45:09
 ======================================================================

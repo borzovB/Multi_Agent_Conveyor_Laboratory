@@ -172,6 +172,9 @@ class OllamaStartAgent:
                         stats["accepted"] += 1
         return vals[:n_values], stats
 
+    def get_stats(self) -> dict:
+        return {**self.stats, "log_entries": len(self.llm_log)}
+
 
 def llm_start_vectors(svc: OllamaStartAgent, n: int = 10,
                       samples: int = 3, tag0: int = 0) -> Tuple[np.ndarray, Dict]:
@@ -238,7 +241,6 @@ def llm_start_vectors(svc: OllamaStartAgent, n: int = 10,
                 st["rejected"] += 1
     return (np.array(vecs) if vecs else np.zeros((0, DIM))), st
 
-
 #%%
 # Логарифмические границы для отображения [0,1] -> реальные диапазоны
 
@@ -299,7 +301,7 @@ def run_track_b(oracle, base_hr: float,
                 svc: Optional[OllamaStartAgent] = None,
                 runs: int = 10, pop: int = 30,
                 iters: int = 100,
-                algos: Tuple[str, ...] = ("PSO", "ACO", "GWO"),
+                algos: Tuple[str, ...] = ("PSO", "ACO", "GWO", "GSA"),
                 base_seed: int = 2000, n_llm: int = 10, llm_samples: int = 3,
                 out_dir: str = "./lab4_out/trackB"):
 
@@ -398,10 +400,20 @@ def ci(a: np.ndarray, z: float = 1.96) -> Tuple[np.ndarray, np.ndarray, np.ndarr
     return m, m - h, m + h
 
 
-def run_tests(out_dir: str = "./lab4_out/tests", runs: int = 30, pop: int = 30,
-              iters: int = 10000, dim: int = 10,
-              algos: Tuple[str, ...] = ("PSO", "ACO", "GWO"),
-              base_seed: int = 1000, threshold: float = 1e-4):
+def run_tests(out_dir: str = "./lab4_out/tests",
+              runs: int = None, pop: int = None,
+              iters: int = None, dim: int = None,
+              algos: Tuple[str, ...] = None,
+              base_seed: int = None, threshold: float = None):
+    """Трек A (§11.5): тестовые функции × роевые алгоритмы.
+    Дефолты — из config.py (DEFAULT_*_LB4_TESTS / DEFAULT_LB4_THRESHOLD)."""
+    runs = getattr(CFG, "DEFAULT_RUNS_LB4_TESTS", 30) if runs is None else runs
+    pop = getattr(CFG, "DEFAULT_POP_LB4", 30) if pop is None else pop
+    iters = getattr(CFG, "DEFAULT_ITERS_TESTS", 10000) if iters is None else iters
+    dim = getattr(CFG, "DEFAULT_DIM_TESTS", 10) if dim is None else dim
+    algos = getattr(CFG, "DEFAULT_LB4_TEST_ALGOS", ("PSO", "ACO", "GWO", "GSA")) if algos is None else tuple(algos)
+    base_seed = getattr(CFG, "DEFAULT_SEEDS_LB4_TESTS", 1000) if base_seed is None else base_seed
+    threshold = getattr(CFG, "DEFAULT_LB4_THRESHOLD", 1e-4) if threshold is None else threshold
 
     out = Path(out_dir)
     out.mkdir(parents=True, exist_ok=True)
@@ -528,7 +540,7 @@ def warmup_grid(oracle: BatchOracle, genes_lists: Dict[str, List], desc: str = "
     # Полная сетка (98010 точек) при ~0.8с/вызов = ~21ч. Алгоритмы (PSO/GA/локальный
     # поиск) исследуют пространство лениво через кэш оракула; прогрев нужен лишь для
     # разнообразия стартовых точек — ограничиваем выборкой.
-    max_points = 400
+    max_points = getattr(CFG, "DEFAULT_LB4_WARMUP_POINTS", 400)
     if len(todo) > max_points:
         import random as _r
         todo = _r.Random(42).sample(todo, max_points)
@@ -599,14 +611,13 @@ class PSO(Swarm):
 
     def __init__(self, *args, c1: float = None, c2: float = None,
                  w0: float = None, w1: float = None, vmax_frac: float = None, **kwargs):
-        # §11.4: омега линейно 0.9→0.4, c1=c2=2.0, vmax=0.2(ub-lb) — из config.py
-        c1 = CFG.PSO_C1 if c1 is None else c1
-        c2 = CFG.PSO_C2 if c2 is None else c2
-        w0 = CFG.PSO_W_START if w0 is None else w0
-        w1 = CFG.PSO_W_END if w1 is None else w1
-        vmax_frac = CFG.PSO_VMAX_FRAC if vmax_frac is None else vmax_frac
         super().__init__(*args, **kwargs)
-        self.c1, self.c2, self.w0, self.w1, self.vfrac = c1, c2, w0, w1, vmax_frac
+        # Читаем параметры из CFG, если они не переданы явно (устраняем хардкод)
+        self.c1 = c1 if c1 is not None else getattr(CFG, "PSO_C1", 2.0)
+        self.c2 = c2 if c2 is not None else getattr(CFG, "PSO_C2", 2.0)
+        self.w0 = w0 if w0 is not None else getattr(CFG, "PSO_W_START", 0.9)
+        self.w1 = w1 if w1 is not None else getattr(CFG, "PSO_W_END", 0.4)
+        self.vfrac = vmax_frac if vmax_frac is not None else getattr(CFG, "PSO_VMAX_FRAC", 0.2)
 
     def run(self) -> dict:
         t0 = time.time()
@@ -643,12 +654,14 @@ class ACO(Swarm):
     def __init__(self, *args, levels: int = None, rho: float = None,
                  elite: int = 3, q: float = 1.0, tau_min: float = 1e-6,
                  init_boost: float = 5.0, **kwargs):
-        # §11.4: K=50 уровней, испарение rho=0.1 — из config.py
-        levels = CFG.ACO_LEVELS if levels is None else levels
-        rho = CFG.ACO_RHO if rho is None else rho
         super().__init__(*args, **kwargs)
-        self.levels, self.rho, self.elite = levels, rho, elite
-        self.q, self.tau_min, self.init_boost = q, tau_min, init_boost
+        # Читаем параметры из CFG, устраняя хардкод
+        self.levels = levels if levels is not None else getattr(CFG, "ACO_LEVELS", 50)
+        self.rho = rho if rho is not None else getattr(CFG, "ACO_RHO", 0.1)
+        self.elite = elite
+        self.q = q
+        self.tau_min = tau_min
+        self.init_boost = init_boost
 
     def run(self) -> dict:
         t0 = time.time()
@@ -685,6 +698,12 @@ class ACO(Swarm):
 class GWO(Swarm):
     name = "GWO"
 
+    def __init__(self, *args, a0: float = None, a1: float = None, **kwargs):
+        super().__init__(*args, **kwargs)
+        # Читаем параметры из CFG, устраняя хардкод
+        self.a0 = a0 if a0 is not None else getattr(CFG, "GWO_A_START", 2.0)
+        self.a1 = a1 if a1 is not None else getattr(CFG, "GWO_A_END", 0.0)
+
     def run(self) -> dict:
         t0 = time.time()
         p = self.p
@@ -696,7 +715,8 @@ class GWO(Swarm):
         best_x, best_f = X[j].copy(), float(F[j])
         hist = []
         for it in range(self.iters):
-            a = CFG.GWO_A_START - (CFG.GWO_A_START - CFG.GWO_A_END) * it / self.iters
+            # Используем self.a0 и self.a1, прочитанные из CFG
+            a = self.a0 - (self.a0 - self.a1) * it / self.iters
             order = np.argsort(F, kind="stable")
             leaders = [X[order[0]], X[order[1]], X[order[2]]]
             new = np.zeros_like(X)

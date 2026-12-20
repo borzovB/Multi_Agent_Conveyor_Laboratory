@@ -15,7 +15,7 @@
     "rrf_k": 50,
     "vote_w": 1.0
   },
-  "time_s": 1992.8854797999957,
+  "time_s": 2032.1644737999886,
   "critic_rejected": 2,
   "critic_reject_reasons": {
     "missing_param_hint_k": 1,

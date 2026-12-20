@@ -3,13 +3,24 @@
   "use_llm": true,
   "seeds": [
     42,
-    43
+    43,
+    44,
+    45,
+    46,
+    47,
+    48,
+    49,
+    50,
+    51
   ],
   "gens": 25,
   "pop": 60,
   "budget": 500,
-  "n_values": 3,
+  "n_values": 9,
   "experiments": [
+    "3B-1_population",
+    "3B-2_operators",
+    "3B-3_elitism",
     "3B-4_memory",
     "3B-5_gene_source"
   ]

@@ -1231,65 +1231,6 @@ def plot_all(res, series, groups, detail, policies, out: Path, args):
 
     print("[plot] Графики отображены")
 
-# ВСПОМОГАТЕЛЬНЫЕ ФУНКЦИИ СИМУЛЯЦИИ
-
-def simulate_one(g, policy_name, cap, args):
-    p = make_policy(policy_name, cap, g, args)
-    codes = g["codes"]
-    first = g["first"]
-    is_read = g["is_read"]
-    n = g["n"]
-    warm = int(args.warmup_frac * n)
-
-    hits = hits_r = cold_miss = disk_pages = 0
-    for i in range(n):
-        x = codes[i]
-        hit = p.access(x, i)
-        if i < warm:
-            continue
-        if hit:
-            hits += 1
-            if is_read[i]:
-                hits_r += 1
-        else:
-            if first[i]:
-                cold_miss += 1
-            if is_read[i]:
-                disk_pages += 1
-
-    counted = max(1, n - warm)
-    reads = max(1, int(is_read[warm:].sum()) if warm < n else int(is_read.sum()))
-    hr = hits / counted
-    hr_rr = hits / max(1, counted - cold_miss) if counted > cold_miss else hr
-    rhr = hits_r / reads
-    disk_mb = disk_pages * PAGE_BYTES / (1024 * 1024)
-    amat = args.t_hit_us * hr + args.t_miss_us * (1 - hr)
-    return dict(
-        policy=policy_name, hit_ratio=hr, hit_ratio_reref=hr_rr,
-        read_hit_ratio=rhr, disk_mb=disk_mb, amat_us=amat, n=counted
-    )
-
-def add_derived(res: pd.DataFrame) -> pd.DataFrame:
-    res = res.copy()
-    res["gap_closed"] = np.nan
-    res["disk_saved_vs_lru_pct"] = np.nan
-    for (grp, frac), sub in res.groupby(["group", "frac"]):
-        lru = sub.loc[sub.policy == "LRU"]
-        opt = sub.loc[sub.policy == "OPT"]
-        if len(lru) == 0:
-            continue
-        hr_lru = float(lru.hit_ratio.iloc[0])
-        disk_lru = float(lru.disk_mb.iloc[0])
-        hr_opt = float(opt.hit_ratio.iloc[0]) if len(opt) else hr_lru
-        denom = hr_opt - hr_lru
-        for idx in sub.index:
-            hr = res.at[idx, "hit_ratio"]
-            if abs(denom) > 1e-12:
-                res.at[idx, "gap_closed"] = (hr - hr_lru) / denom
-            if disk_lru > 1e-12:
-                res.at[idx, "disk_saved_vs_lru_pct"] = 100.0 * (1 - res.at[idx, "disk_mb"] / disk_lru)
-    return res
-
 # ГЛАВНЫЙ ПРОГОН
 
 def run_single(config: SimpleNamespace):

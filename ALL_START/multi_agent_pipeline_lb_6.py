@@ -345,7 +345,7 @@ class OllamaStartAgent:
 # Арбитр
 
 class Arbiter:
-    def __init__(self, arms, meter, start_geno, budget=500, chunk=50, mode="ucb",
+    def __init__(self, arms, meter, start_geno, budget=CFG.DEFAULT_BUDGET_LB6, chunk=50, mode="ucb",
                  window=50, reeval=50, eps=0.1, rng=None, proto=None, run="", c=1.0):
         self.arms, self.m, self.start = arms, meter, start_geno
         self.budget, self.chunk, self.mode = budget, chunk, mode

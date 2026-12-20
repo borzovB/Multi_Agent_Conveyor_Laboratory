@@ -1,5 +1,9 @@
 # multi_agent_pipeline_lb_5.py
 # Лабораторная работа №5: Локальный поиск в гибридных подходах
+# Хост-алгоритм: ACO (сильнейший метод ЛБ4, mean 0.0242 на кэш-оракуле) —
+# вариант «Б»: рой с феромонами на уровнях генов работает в генотипах ЛБ5,
+# локальный поиск (3 спуска x 3 схемы встраивания) уточняет элитных муравьёв.
+# ГА-хост (run_host) сохранён для сравнения, но эксперименты A/B идут на ACO.
 
 from __future__ import annotations
 
@@ -525,6 +529,134 @@ DESCENTS = {
 
 
 #%%
+# ACO-хост с встраиванием локального поиска
+#
+# §12, вариант «Б»: сильнейший метод ЛБ4 (ACO, mean 0.0242 на кэш-оракуле)
+# становится хост-алгоритмом ЛБ5, а локальный поиск (три спуска x три схемы
+# встраивания) уточняет элитные муравьёв. ACO работает прямо в генотипах ЛБ5
+# (дискретная сетка Genes), феромоны -- по уровням каждого гена -- та же схема,
+# что и ACO в multi_agent_pipeline_lb_4.py (tau на уровнях, evaporation rho,
+# элитное подкрепление), поэтому LS-окрестность Genes.neighbors() и критик
+# применяются без изменений.
+
+@dataclass
+class AcoHostCfg:
+    pop: int = 15                 # муравьёв в итерации (DEFAULT_POP_LB5)
+    gens: int = 100               # итераций ACO (DEFAULT_GENS_LB5)
+    rho: float = None            # испарение феромона (CFG.ACO_RHO)
+    elite: int = 3               # элитных муравьёв для подкрепления
+    q: float = 1.0               # масштаб подкрепления
+    tau_min: float = 1e-6        # защита от вырождения феромона
+    init_boost: float = 5.0      # подкрепление стартовых точек (LLM-старт)
+    mode: str = "none"           # встраивание LS: none / end / every / stagnation
+    descent: str = "greedy"      # спуск: greedy / stochastic / first
+    ls_every: int = None         # из CFG.DEFAULT_LB5_LS_EVERY (5)
+    stagn_gens: int = None       # из CFG.DEFAULT_LB5_STAGN_GENS (5)
+    ls_top: int = None           # из CFG.DEFAULT_LB5_LS_TOP (1)
+
+
+def run_aco_host(ev: GenoEval, cfg: AcoHostCfg, seed: int,
+                 init: Optional[List[tuple]] = None) -> dict:
+    # Параметры ACO и встраивания LS — из config.py (getattr с fallback, как в ЛБ3/ЛБ4)
+    cfg.rho = getattr(CFG, "ACO_RHO", 0.1) if cfg.rho is None else cfg.rho
+    cfg.ls_every = getattr(CFG, "DEFAULT_LB5_LS_EVERY", 5) if cfg.ls_every is None else cfg.ls_every
+    cfg.stagn_gens = getattr(CFG, "DEFAULT_LB5_STAGN_GENS", 5) if cfg.stagn_gens is None else cfg.stagn_gens
+    cfg.ls_top = getattr(CFG, "DEFAULT_LB5_LS_TOP", 1) if cfg.ls_top is None else cfg.ls_top
+    rng = random.Random(f"aco-host-{seed}")
+    desc_rng = random.Random(f"aco-ls-{seed}")
+    descend = DESCENTS[cfg.descent]
+    sizes = ev.genes.sizes
+
+    # Феромон: tau[g][v] — вес уровня v гена g; стартовые точки (init, LLM-старт)
+    # получают init_boost — как init_boost в ACO ЛБ4.
+    tau = [np.ones(s) for s in sizes]
+    if init:
+        for g0 in list(init)[:cfg.pop]:
+            g0 = tuple(g0)
+            for d, v in enumerate(g0):
+                if 0 <= v < sizes[d]:
+                    tau[d][v] += cfg.init_boost
+
+    ls = dict(calls=0, improvements=0, checks=0, infeasible=0,
+              worsened=0, seconds=0.0, gain=0.0)
+
+    def apply_ls(g: tuple) -> tuple:
+        res = descend(ev, g, desc_rng)
+        ls["calls"] += 1
+        ls["improvements"] += res.improvements
+        ls["checks"] += res.checks
+        ls["infeasible"] += res.infeasible
+        ls["worsened"] += res.worsened
+        ls["seconds"] += res.seconds
+        ls["gain"] += res.f - res.trace[0]
+        # элитный муравей после LS получает феромон в своей новой позиции
+        for d, v in enumerate(res.x):
+            if 0 <= v < sizes[d]:
+                tau[d][v] += cfg.init_boost
+        return res.x
+
+    best_f, best_g = -math.inf, None
+    stall = 0
+    hist = []
+    t0 = time.time()
+
+    for it in range(cfg.gens):
+        # сэмплирование муравьёв по феромонам (рулетка по уровням каждого гена)
+        P = []
+        for _ in range(cfg.pop):
+            geno = []
+            for d in range(len(sizes)):
+                probs = tau[d] / tau[d].sum()
+                geno.append(rng.choices(range(sizes[d]), weights=probs)[0])
+            P.append(tuple(geno))
+        F = ev.f_many(P)
+
+        # рекорд и стагнация
+        j = int(np.argmax(F))
+        if F[j] > best_f + CFG.EPS:
+            best_f, best_g = float(F[j]), P[j]
+            stall = 0
+        else:
+            stall += 1
+        hist.append(best_f)
+
+        # элитное подкрепление феромона (как в ACO ЛБ4)
+        order = np.argsort(-np.asarray(F), kind="stable")
+        for r in range(min(cfg.elite, len(P))):
+            jj = int(order[r])
+            dep = (cfg.q / (1.0 + (best_f - F[jj]) + 1e-12)) * (cfg.elite - r) / cfg.elite
+            for d, v in enumerate(P[jj]):
+                tau[d][v] += dep
+        for d in range(len(sizes)):
+            tau[d] = np.maximum(tau[d] * (1.0 - cfg.rho), cfg.tau_min)
+
+        # триггер LS: every / stagnation (как в run_host)
+        triggered = (
+                (cfg.mode == "every" and (it + 1) % cfg.ls_every == 0) or
+                (cfg.mode == "stagnation" and stall >= cfg.stagn_gens)
+        )
+        if triggered:
+            Fnp = np.asarray(F, dtype=float)
+            for k in np.argsort(-Fnp, kind="stable")[:cfg.ls_top]:
+                P[k] = apply_ls(P[k])
+                f_ls = ev.f(P[k])
+                if f_ls > best_f + CFG.EPS:
+                    best_f, best_g = f_ls, P[k]
+            stall = 0
+
+    if cfg.mode == "end":
+        g2 = apply_ls(best_g)
+        best_g, best_f = g2, ev.f(g2)
+        hist[-1] = max(hist[-1], best_f)
+
+    return dict(
+        best_f=best_f, best_g=best_g, hist=np.array(hist), ls=ls, cfg=cfg,
+        conv_gen=convergence_generation(hist), seconds=time.time() - t0,
+        distinct_points=len(ev.touched), oracle_evals=ev.oracle.calls,
+    )
+
+
+#%%
 # ГА-хост с встраиванием локального поиска
 
 @dataclass
@@ -537,17 +669,13 @@ class HostCfg:
     tourn: int = 3
     mode: str = "none"
     descent: str = "greedy"
-    ls_every: int = None          # из CFG.DEFAULT_LB5_LS_EVERY (5)
-    stagn_gens: int = None        # из CFG.DEFAULT_LB5_STAGN_GENS (5)
-    ls_top: int = None            # из CFG.DEFAULT_LB5_LS_TOP (1)
+    ls_every: int = 5
+    stagn_gens: int = 5
+    ls_top: int = 1
 
 
 def run_host(ev: GenoEval, cfg: HostCfg, seed: int,
              init: Optional[List[tuple]] = None) -> dict:
-    # §12: параметры встраивания LS — из config.py, а не хардкод (getattr с fallback — как в ЛБ3)
-    cfg.ls_every = getattr(CFG, "DEFAULT_LB5_LS_EVERY", 5) if cfg.ls_every is None else cfg.ls_every
-    cfg.stagn_gens = getattr(CFG, "DEFAULT_LB5_STAGN_GENS", 5) if cfg.stagn_gens is None else cfg.stagn_gens
-    cfg.ls_top = getattr(CFG, "DEFAULT_LB5_LS_TOP", 1) if cfg.ls_top is None else cfg.ls_top
     rng = random.Random(f"host-{seed}")
     desc_rng = random.Random(f"ls-{seed}")
     descend = DESCENTS[cfg.descent]
@@ -658,15 +786,17 @@ def run_lab5(oracle: BatchOracle, genes: Genes, svc: Optional[OllamaStartAgent] 
     rows_a, rows_b, rows_g = [], [], []
     result = {}
 
-    # Часть A: классический ГА со случайным стартом, встраивание x спуск
+    # Часть A: ACO-хост (сильнейший метод ЛБ4) со случайным стартом,
+    # эксперимент встраивание LS (none/end/every/stagnation) x спуск
+    # (greedy/stochastic/first)
     if part in ("A", "both"):
         for r in range(runs):
             seed = base_seed + r
             for mode, desc in CONFIGS:
-                cfg = HostCfg(pop=pop, gens=gens, mode=mode,
-                              descent=desc if desc != "-" else "greedy")
+                cfg = AcoHostCfg(pop=pop, gens=gens, mode=mode,
+                                 descent=desc if desc != "-" else "greedy")
                 ev = GenoEval(oracle, genes)
-                res = run_host(ev, cfg, seed)
+                res = run_aco_host(ev, cfg, seed)
                 rows_a.append(dict(
                     seed=seed, mode=mode, descent=desc,
                     best_F=res["best_f"], conv_gen=res["conv_gen"],
@@ -682,7 +812,7 @@ def run_lab5(oracle: BatchOracle, genes: Genes, svc: Optional[OllamaStartAgent] 
                 ))
                 print(f"[lab5-A] seed={seed} {mode:10} {desc:10} "
                       f"best_F={res['best_f']:.5f} ls_gain={res['ls']['gain']:.5f} "
-                      f"ls_s={res['ls']['seconds']:.2f}", flush=True)
+                      f"ls_s={res['ls']['seconds']:.2f} host=aco", flush=True)
 
         df_a = pd.DataFrame(rows_a)
         df_a.to_csv(out / "lab5_partA_runs.csv", index=False)
@@ -715,10 +845,10 @@ def run_lab5(oracle: BatchOracle, genes: Genes, svc: Optional[OllamaStartAgent] 
                 for start in ("random", "llm"):
                     init = None if start == "random" else llm_genos
                     for mode, desc in CONFIGS:
-                        cfg = HostCfg(pop=pop, gens=gens, mode=mode,
-                                      descent=desc if desc != "-" else "greedy")
+                        cfg = AcoHostCfg(pop=pop, gens=gens, mode=mode,
+                                         descent=desc if desc != "-" else "greedy")
                         ev = GenoEval(oracle, genes)
-                        res = run_host(ev, cfg, seed, init=init)
+                        res = run_aco_host(ev, cfg, seed, init=init)
                         rows_b.append(dict(
                             seed=seed, start=start, mode=mode, descent=desc,
                             best_F=res["best_f"],
@@ -728,12 +858,13 @@ def run_lab5(oracle: BatchOracle, genes: Genes, svc: Optional[OllamaStartAgent] 
                             seconds=res["seconds"],
                             llm_accept_rate=acc_rate if start == "llm" else float("nan"),
                         ))
-                # Источники прироста: лучшая точка LLM-старта и лучшая точка ГА без уточнения
-                ga = run_host(GenoEval(oracle, genes),
-                              HostCfg(pop=pop, gens=gens, mode="none"), seed)
+                # Источники прироста: лучшая точка LLM-старта и лучшая точка
+                # ACO-хоста без уточнения (mode="none")
+                aco = run_aco_host(GenoEval(oracle, genes),
+                                   AcoHostCfg(pop=pop, gens=gens, mode="none"), seed)
                 sources = {
                     "llm": llm_genos if llm_genos else [genes.random_geno(random.Random(seed))],
-                    "classical_ga": [ga["best_g"]],
+                    "classical_aco": [aco["best_g"]],
                 }
                 for name, gs in sources.items():
                     ev_sg = GenoEval(oracle, genes)

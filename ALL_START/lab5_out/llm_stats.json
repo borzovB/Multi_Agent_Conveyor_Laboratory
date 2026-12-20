@@ -1,0 +1,9 @@
+{
+  "mode": "ollama",
+  "llm_calls": 0,
+  "llm_successes": 0,
+  "llm_failures": 0,
+  "fallback_to_random": 0,
+  "total_points_generated": 0,
+  "log_entries": 50
+}

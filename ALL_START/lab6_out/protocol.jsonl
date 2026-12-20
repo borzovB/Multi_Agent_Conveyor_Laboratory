@@ -1,0 +1,304 @@
+{"run": "conveyor_ucb-s42", "kind": "proposal", "agent": "llm-gen-1", "candidate": {"hint_k": 32, "hint_period_s": 5.0, "hybrid_alpha": 0.5, "rrf_k": 60, "vote_w": 0.5}}
+{"run": "conveyor_ucb-s42", "kind": "proposal", "agent": "llm-gen-1", "candidate": {"hint_k": 16, "hint_period_s": 1.0, "hybrid_alpha": 0.8, "rrf_k": 50, "vote_w": 0.3}}
+{"run": "conveyor_ucb-s42", "kind": "proposal", "agent": "llm-gen-1", "candidate": {"hint_k": 128, "hint_period_s": 10.0, "hybrid_alpha": 0.2, "rrf_k": 80, "vote_w": 0.9}}
+{"run": "conveyor_ucb-s42", "kind": "proposal", "agent": "llm-gen-1", "candidate": {"hint_k": 256, "hint_period_s": 30.0, "hybrid_alpha": 0.6, "rrf_k": 90, "vote_w": 0.7}}
+{"run": "conveyor_ucb-s42", "kind": "proposal", "agent": "llm-gen-1", "candidate": {"hint_k": 8, "hint_period_s": 0.5, "hybrid_alpha": 0.4, "rrf_k": 70, "vote_w": 0.2}}
+{"run": "conveyor_ucb-s42", "kind": "score", "agent": "llm-gen-1", "score": -5e-05, "candidate": {"hint_k": 32, "hint_period_s": 5.0, "hybrid_alpha": 0.5, "rrf_k": 60, "vote_w": 0.5}}
+{"run": "conveyor_ucb-s42", "kind": "score", "agent": "llm-gen-1", "score": 0.0011499999999999985, "candidate": {"hint_k": 16, "hint_period_s": 1.0, "hybrid_alpha": 0.8, "rrf_k": 50, "vote_w": 0.3}}
+{"run": "conveyor_ucb-s42", "kind": "score", "agent": "llm-gen-1", "score": -2.5e-05, "candidate": {"hint_k": 128, "hint_period_s": 10.0, "hybrid_alpha": 0.2, "rrf_k": 80, "vote_w": 0.9}}
+{"run": "conveyor_ucb-s42", "kind": "score", "agent": "llm-gen-1", "score": -8.333333333333334e-06, "candidate": {"hint_k": 256, "hint_period_s": 30.0, "hybrid_alpha": 0.6, "rrf_k": 90, "vote_w": 0.7}}
+{"run": "conveyor_ucb-s42", "kind": "score", "agent": "llm-gen-1", "score": 0.0011000000000000042, "candidate": {"hint_k": 8, "hint_period_s": 0.5, "hybrid_alpha": 0.4, "rrf_k": 70, "vote_w": 0.2}}
+{"run": "conveyor_ucb-s42", "kind": "proposal", "agent": "llm-gen-1", "candidate": {"hint_k": 64, "hint_period_s": 0.5, "hybrid_alpha": 0.2, "rrf_k": 20, "vote_w": 0.8}}
+{"run": "conveyor_ucb-s42", "kind": "proposal", "agent": "llm-gen-1", "candidate": {"hint_k": 128, "hint_period_s": 10.0, "hybrid_alpha": 0.8, "rrf_k": 50, "vote_w": 0.3}}
+{"run": "conveyor_ucb-s42", "kind": "proposal", "agent": "llm-gen-1", "candidate": {"hint_k": 16, "hint_period_s": 2.0, "hybrid_alpha": 0.1, "rrf_k": 80, "vote_w": 0.9}}
+{"run": "conveyor_ucb-s42", "kind": "score", "agent": "llm-gen-1", "score": 0.003366666666666671, "candidate": {"hint_k": 64, "hint_period_s": 0.5, "hybrid_alpha": 0.2, "rrf_k": 20, "vote_w": 0.8}}
+{"run": "conveyor_ucb-s42", "kind": "score", "agent": "llm-gen-1", "score": -2.5e-05, "candidate": {"hint_k": 128, "hint_period_s": 10.0, "hybrid_alpha": 0.8, "rrf_k": 50, "vote_w": 0.3}}
+{"run": "conveyor_ucb-s42", "kind": "score", "agent": "llm-gen-1", "score": 0.0006749999999999952, "candidate": {"hint_k": 16, "hint_period_s": 2.0, "hybrid_alpha": 0.1, "rrf_k": 80, "vote_w": 0.9}}
+{"run": "conveyor_ucb-s42", "kind": "proposal", "agent": "llm-gen-1", "candidate": {"hint_k": 128, "hint_period_s": 2.0, "hybrid_alpha": 0.9, "rrf_k": 90, "vote_w": 0.9}}
+{"run": "conveyor_ucb-s42", "kind": "proposal", "agent": "llm-gen-1", "candidate": {"hint_k": 8, "hint_period_s": 30.0, "hybrid_alpha": 0.1, "rrf_k": 40, "vote_w": 0.6}}
+{"run": "conveyor_ucb-s42", "kind": "proposal", "agent": "llm-gen-1", "candidate": {"hint_k": 64, "hint_period_s": 1.0, "hybrid_alpha": 0.3, "rrf_k": 80, "vote_w": 0.2}}
+{"run": "conveyor_ucb-s42", "kind": "score", "agent": "llm-gen-1", "score": 0.0008083333333333416, "candidate": {"hint_k": 128, "hint_period_s": 2.0, "hybrid_alpha": 0.9, "rrf_k": 90, "vote_w": 0.9}}
+{"run": "conveyor_ucb-s42", "kind": "score", "agent": "llm-gen-1", "score": -8.333333333333334e-06, "candidate": {"hint_k": 8, "hint_period_s": 30.0, "hybrid_alpha": 0.1, "rrf_k": 40, "vote_w": 0.6}}
+{"run": "conveyor_ucb-s42", "kind": "score", "agent": "llm-gen-1", "score": 0.0019500000000000075, "candidate": {"hint_k": 64, "hint_period_s": 1.0, "hybrid_alpha": 0.3, "rrf_k": 80, "vote_w": 0.2}}
+{"run": "conveyor_ucb-s42", "kind": "proposal", "agent": "llm-gen-1", "candidate": {"hint_k": 256, "hint_period_s": 30.0, "hybrid_alpha": 0.2, "rrf_k": 50, "vote_w": 0.8}}
+{"run": "conveyor_ucb-s42", "kind": "proposal", "agent": "llm-gen-1", "candidate": {"hint_k": 128, "hint_period_s": 10.0, "hybrid_alpha": 0.6, "rrf_k": 20, "vote_w": 0.3}}
+{"run": "conveyor_ucb-s42", "kind": "score", "agent": "llm-gen-1", "score": -8.333333333333334e-06, "candidate": {"hint_k": 256, "hint_period_s": 30.0, "hybrid_alpha": 0.2, "rrf_k": 50, "vote_w": 0.8}}
+{"run": "conveyor_ucb-s42", "kind": "score", "agent": "llm-gen-1", "score": -2.5e-05, "candidate": {"hint_k": 128, "hint_period_s": 10.0, "hybrid_alpha": 0.6, "rrf_k": 20, "vote_w": 0.3}}
+{"run": "conveyor_ucb-s42", "kind": "proposal", "agent": "llm-gen-1", "candidate": {"hint_k": 256, "hint_period_s": 10.0, "hybrid_alpha": 0.2, "rrf_k": 20, "vote_w": 0.8}}
+{"run": "conveyor_ucb-s42", "kind": "proposal", "agent": "llm-gen-1", "candidate": {"hint_k": 512, "hint_period_s": 30.0, "hybrid_alpha": 0.1, "rrf_k": 80, "vote_w": 0.9}}
+{"run": "conveyor_ucb-s42", "kind": "proposal", "agent": "llm-gen-1", "candidate": {"hint_k": 32, "hint_period_s": 1.0, "hybrid_alpha": 0.4, "rrf_k": 40, "vote_w": 0.6}}
+{"run": "conveyor_ucb-s42", "kind": "score", "agent": "llm-gen-1", "score": -2.5e-05, "candidate": {"hint_k": 256, "hint_period_s": 10.0, "hybrid_alpha": 0.2, "rrf_k": 20, "vote_w": 0.8}}
+{"run": "conveyor_ucb-s42", "kind": "score", "agent": "llm-gen-1", "score": -8.333333333333334e-06, "candidate": {"hint_k": 512, "hint_period_s": 30.0, "hybrid_alpha": 0.1, "rrf_k": 80, "vote_w": 0.9}}
+{"run": "conveyor_ucb-s42", "kind": "score", "agent": "llm-gen-1", "score": 0.0014833333333333367, "candidate": {"hint_k": 32, "hint_period_s": 1.0, "hybrid_alpha": 0.4, "rrf_k": 40, "vote_w": 0.6}}
+{"run": "conveyor_speed-s42", "kind": "proposal", "agent": "llm-gen-1", "candidate": {"hint_k": 128, "hint_period_s": 30.0, "hybrid_alpha": 0.1, "rrf_k": 50, "vote_w": 0.9}}
+{"run": "conveyor_speed-s42", "kind": "score", "agent": "llm-gen-1", "score": -8.333333333333334e-06, "candidate": {"hint_k": 128, "hint_period_s": 30.0, "hybrid_alpha": 0.1, "rrf_k": 50, "vote_w": 0.9}}
+{"run": "llm_only-s42", "kind": "proposal", "agent": "llm-gen-1", "candidate": {"hint_k": 128, "hint_period_s": 30.0, "hybrid_alpha": 0.1, "rrf_k": 50, "vote_w": 0.9}}
+{"run": "llm_only-s42", "kind": "score", "agent": "llm-gen-1", "score": -8.333333333333334e-06, "candidate": {"hint_k": 128, "hint_period_s": 30.0, "hybrid_alpha": 0.1, "rrf_k": 50, "vote_w": 0.9}}
+{"run": "llm_only-s42", "kind": "proposal", "agent": "llm-gen-1", "candidate": {"hint_k": 64, "hint_period_s": 0.5, "hybrid_alpha": 0.2, "rrf_k": 20, "vote_w": 0.8}}
+{"run": "llm_only-s42", "kind": "proposal", "agent": "llm-gen-1", "candidate": {"hint_k": 128, "hint_period_s": 10.0, "hybrid_alpha": 0.8, "rrf_k": 50, "vote_w": 0.3}}
+{"run": "llm_only-s42", "kind": "proposal", "agent": "llm-gen-1", "candidate": {"hint_k": 16, "hint_period_s": 2.0, "hybrid_alpha": 0.1, "rrf_k": 80, "vote_w": 0.9}}
+{"run": "llm_only-s42", "kind": "score", "agent": "llm-gen-1", "score": 0.003366666666666671, "candidate": {"hint_k": 64, "hint_period_s": 0.5, "hybrid_alpha": 0.2, "rrf_k": 20, "vote_w": 0.8}}
+{"run": "llm_only-s42", "kind": "score", "agent": "llm-gen-1", "score": -2.5e-05, "candidate": {"hint_k": 128, "hint_period_s": 10.0, "hybrid_alpha": 0.8, "rrf_k": 50, "vote_w": 0.3}}
+{"run": "llm_only-s42", "kind": "score", "agent": "llm-gen-1", "score": 0.0006749999999999952, "candidate": {"hint_k": 16, "hint_period_s": 2.0, "hybrid_alpha": 0.1, "rrf_k": 80, "vote_w": 0.9}}
+{"run": "llm_only-s42", "kind": "proposal", "agent": "llm-gen-1", "candidate": {"hint_k": 128, "hint_period_s": 2.0, "hybrid_alpha": 0.9, "rrf_k": 90, "vote_w": 0.9}}
+{"run": "llm_only-s42", "kind": "proposal", "agent": "llm-gen-1", "candidate": {"hint_k": 8, "hint_period_s": 30.0, "hybrid_alpha": 0.1, "rrf_k": 40, "vote_w": 0.6}}
+{"run": "llm_only-s42", "kind": "proposal", "agent": "llm-gen-1", "candidate": {"hint_k": 64, "hint_period_s": 1.0, "hybrid_alpha": 0.3, "rrf_k": 80, "vote_w": 0.2}}
+{"run": "llm_only-s42", "kind": "score", "agent": "llm-gen-1", "score": 0.0008083333333333416, "candidate": {"hint_k": 128, "hint_period_s": 2.0, "hybrid_alpha": 0.9, "rrf_k": 90, "vote_w": 0.9}}
+{"run": "llm_only-s42", "kind": "score", "agent": "llm-gen-1", "score": -8.333333333333334e-06, "candidate": {"hint_k": 8, "hint_period_s": 30.0, "hybrid_alpha": 0.1, "rrf_k": 40, "vote_w": 0.6}}
+{"run": "llm_only-s42", "kind": "score", "agent": "llm-gen-1", "score": 0.0019500000000000075, "candidate": {"hint_k": 64, "hint_period_s": 1.0, "hybrid_alpha": 0.3, "rrf_k": 80, "vote_w": 0.2}}
+{"run": "llm_only-s42", "kind": "proposal", "agent": "llm-gen-1", "candidate": {"hint_k": 256, "hint_period_s": 30.0, "hybrid_alpha": 0.2, "rrf_k": 50, "vote_w": 0.8}}
+{"run": "llm_only-s42", "kind": "proposal", "agent": "llm-gen-1", "candidate": {"hint_k": 128, "hint_period_s": 10.0, "hybrid_alpha": 0.6, "rrf_k": 20, "vote_w": 0.3}}
+{"run": "llm_only-s42", "kind": "score", "agent": "llm-gen-1", "score": -8.333333333333334e-06, "candidate": {"hint_k": 256, "hint_period_s": 30.0, "hybrid_alpha": 0.2, "rrf_k": 50, "vote_w": 0.8}}
+{"run": "llm_only-s42", "kind": "score", "agent": "llm-gen-1", "score": -2.5e-05, "candidate": {"hint_k": 128, "hint_period_s": 10.0, "hybrid_alpha": 0.6, "rrf_k": 20, "vote_w": 0.3}}
+{"run": "llm_only-s42", "kind": "proposal", "agent": "llm-gen-1", "candidate": {"hint_k": 256, "hint_period_s": 10.0, "hybrid_alpha": 0.2, "rrf_k": 20, "vote_w": 0.8}}
+{"run": "llm_only-s42", "kind": "proposal", "agent": "llm-gen-1", "candidate": {"hint_k": 512, "hint_period_s": 30.0, "hybrid_alpha": 0.1, "rrf_k": 80, "vote_w": 0.9}}
+{"run": "llm_only-s42", "kind": "proposal", "agent": "llm-gen-1", "candidate": {"hint_k": 32, "hint_period_s": 1.0, "hybrid_alpha": 0.4, "rrf_k": 40, "vote_w": 0.6}}
+{"run": "llm_only-s42", "kind": "score", "agent": "llm-gen-1", "score": -2.5e-05, "candidate": {"hint_k": 256, "hint_period_s": 10.0, "hybrid_alpha": 0.2, "rrf_k": 20, "vote_w": 0.8}}
+{"run": "llm_only-s42", "kind": "score", "agent": "llm-gen-1", "score": -8.333333333333334e-06, "candidate": {"hint_k": 512, "hint_period_s": 30.0, "hybrid_alpha": 0.1, "rrf_k": 80, "vote_w": 0.9}}
+{"run": "llm_only-s42", "kind": "score", "agent": "llm-gen-1", "score": 0.0014833333333333367, "candidate": {"hint_k": 32, "hint_period_s": 1.0, "hybrid_alpha": 0.4, "rrf_k": 40, "vote_w": 0.6}}
+{"run": "llm_only-s42", "kind": "reject", "agent": "llm-gen-1", "reason": "json_error"}
+{"run": "llm_only-s42", "kind": "proposal", "agent": "llm-gen-1", "candidate": {"hint_k": 32, "hint_period_s": 5.0, "hybrid_alpha": 0.5, "rrf_k": 60, "vote_w": 0.5}}
+{"run": "llm_only-s42", "kind": "proposal", "agent": "llm-gen-1", "candidate": {"hint_k": 256, "hint_period_s": 0.1, "hybrid_alpha": 1.0, "rrf_k": 50, "vote_w": 0.8}}
+{"run": "llm_only-s42", "kind": "proposal", "agent": "llm-gen-1", "candidate": {"hint_k": 256, "hint_period_s": 10.0, "hybrid_alpha": 0.5, "rrf_k": 70, "vote_w": 0.7}}
+{"run": "llm_only-s42", "kind": "score", "agent": "llm-gen-1", "score": -5e-05, "candidate": {"hint_k": 32, "hint_period_s": 5.0, "hybrid_alpha": 0.5, "rrf_k": 60, "vote_w": 0.5}}
+{"run": "llm_only-s42", "kind": "score", "agent": "llm-gen-1", "score": 0.019033333333333336, "candidate": {"hint_k": 256, "hint_period_s": 0.1, "hybrid_alpha": 1.0, "rrf_k": 50, "vote_w": 0.8}}
+{"run": "llm_only-s42", "kind": "score", "agent": "llm-gen-1", "score": -2.5e-05, "candidate": {"hint_k": 256, "hint_period_s": 10.0, "hybrid_alpha": 0.5, "rrf_k": 70, "vote_w": 0.7}}
+{"run": "llm_only-s42", "kind": "proposal", "agent": "llm-gen-1", "candidate": {"hint_k": 64, "hint_period_s": 10.0, "hybrid_alpha": 0.7, "rrf_k": 20, "vote_w": 0.3}}
+{"run": "llm_only-s42", "kind": "proposal", "agent": "llm-gen-1", "candidate": {"hint_k": 128, "hint_period_s": 30.0, "hybrid_alpha": 0.9, "rrf_k": 80, "vote_w": 0.9}}
+{"run": "llm_only-s42", "kind": "proposal", "agent": "llm-gen-1", "candidate": {"hint_k": 16, "hint_period_s": 1.0, "hybrid_alpha": 0.2, "rrf_k": 40, "vote_w": 0.1}}
+{"run": "llm_only-s42", "kind": "score", "agent": "llm-gen-1", "score": -2.5e-05, "candidate": {"hint_k": 64, "hint_period_s": 10.0, "hybrid_alpha": 0.7, "rrf_k": 20, "vote_w": 0.3}}
+{"run": "llm_only-s42", "kind": "score", "agent": "llm-gen-1", "score": -8.333333333333334e-06, "candidate": {"hint_k": 128, "hint_period_s": 30.0, "hybrid_alpha": 0.9, "rrf_k": 80, "vote_w": 0.9}}
+{"run": "llm_only-s42", "kind": "score", "agent": "llm-gen-1", "score": 0.0013500000000000042, "candidate": {"hint_k": 16, "hint_period_s": 1.0, "hybrid_alpha": 0.2, "rrf_k": 40, "vote_w": 0.1}}
+{"run": "llm_only-s42", "kind": "proposal", "agent": "llm-gen-1", "candidate": {"hint_k": 128, "hint_period_s": 10.0, "hybrid_alpha": 0.8, "rrf_k": 80, "vote_w": 0.6}}
+{"run": "llm_only-s42", "kind": "proposal", "agent": "llm-gen-1", "candidate": {"hint_k": 32, "hint_period_s": 2.0, "hybrid_alpha": 0.5, "rrf_k": 50, "vote_w": 0.3}}
+{"run": "llm_only-s42", "kind": "proposal", "agent": "llm-gen-1", "candidate": {"hint_k": 64, "hint_period_s": 5.0, "hybrid_alpha": 0.9, "rrf_k": 90, "vote_w": 0.9}}
+{"run": "llm_only-s42", "kind": "proposal", "agent": "llm-gen-1", "candidate": {"hint_k": 4, "hint_period_s": 1.0, "hybrid_alpha": 0.1, "rrf_k": 40, "vote_w": 0.2}}
+{"run": "llm_only-s42", "kind": "score", "agent": "llm-gen-1", "score": -2.5e-05, "candidate": {"hint_k": 128, "hint_period_s": 10.0, "hybrid_alpha": 0.8, "rrf_k": 80, "vote_w": 0.6}}
+{"run": "llm_only-s42", "kind": "score", "agent": "llm-gen-1", "score": 0.0011416666666666658, "candidate": {"hint_k": 32, "hint_period_s": 2.0, "hybrid_alpha": 0.5, "rrf_k": 50, "vote_w": 0.3}}
+{"run": "llm_only-s42", "kind": "score", "agent": "llm-gen-1", "score": -5e-05, "candidate": {"hint_k": 64, "hint_period_s": 5.0, "hybrid_alpha": 0.9, "rrf_k": 90, "vote_w": 0.9}}
+{"run": "llm_only-s42", "kind": "score", "agent": "llm-gen-1", "score": 0.0002833333333333301, "candidate": {"hint_k": 4, "hint_period_s": 1.0, "hybrid_alpha": 0.1, "rrf_k": 40, "vote_w": 0.2}}
+{"run": "llm_only-s42", "kind": "reject", "agent": "llm-gen-1", "reason": "json_error"}
+{"run": "conveyor_ucb-s43", "kind": "proposal", "agent": "llm-gen-1", "candidate": {"hint_k": 128, "hint_period_s": 30.0, "hybrid_alpha": 0.1, "rrf_k": 50, "vote_w": 0.9}}
+{"run": "conveyor_ucb-s43", "kind": "score", "agent": "llm-gen-1", "score": -8.333333333333334e-06, "candidate": {"hint_k": 128, "hint_period_s": 30.0, "hybrid_alpha": 0.1, "rrf_k": 50, "vote_w": 0.9}}
+{"run": "conveyor_ucb-s43", "kind": "proposal", "agent": "llm-gen-1", "candidate": {"hint_k": 64, "hint_period_s": 0.5, "hybrid_alpha": 0.2, "rrf_k": 20, "vote_w": 0.8}}
+{"run": "conveyor_ucb-s43", "kind": "proposal", "agent": "llm-gen-1", "candidate": {"hint_k": 128, "hint_period_s": 10.0, "hybrid_alpha": 0.8, "rrf_k": 50, "vote_w": 0.3}}
+{"run": "conveyor_ucb-s43", "kind": "proposal", "agent": "llm-gen-1", "candidate": {"hint_k": 16, "hint_period_s": 2.0, "hybrid_alpha": 0.1, "rrf_k": 80, "vote_w": 0.9}}
+{"run": "conveyor_ucb-s43", "kind": "score", "agent": "llm-gen-1", "score": 0.003366666666666671, "candidate": {"hint_k": 64, "hint_period_s": 0.5, "hybrid_alpha": 0.2, "rrf_k": 20, "vote_w": 0.8}}
+{"run": "conveyor_ucb-s43", "kind": "score", "agent": "llm-gen-1", "score": -2.5e-05, "candidate": {"hint_k": 128, "hint_period_s": 10.0, "hybrid_alpha": 0.8, "rrf_k": 50, "vote_w": 0.3}}
+{"run": "conveyor_ucb-s43", "kind": "score", "agent": "llm-gen-1", "score": 0.0006749999999999952, "candidate": {"hint_k": 16, "hint_period_s": 2.0, "hybrid_alpha": 0.1, "rrf_k": 80, "vote_w": 0.9}}
+{"run": "conveyor_ucb-s43", "kind": "proposal", "agent": "llm-gen-1", "candidate": {"hint_k": 128, "hint_period_s": 2.0, "hybrid_alpha": 0.9, "rrf_k": 90, "vote_w": 0.9}}
+{"run": "conveyor_ucb-s43", "kind": "proposal", "agent": "llm-gen-1", "candidate": {"hint_k": 8, "hint_period_s": 30.0, "hybrid_alpha": 0.1, "rrf_k": 40, "vote_w": 0.6}}
+{"run": "conveyor_ucb-s43", "kind": "proposal", "agent": "llm-gen-1", "candidate": {"hint_k": 64, "hint_period_s": 1.0, "hybrid_alpha": 0.3, "rrf_k": 80, "vote_w": 0.2}}
+{"run": "conveyor_ucb-s43", "kind": "score", "agent": "llm-gen-1", "score": 0.0008083333333333416, "candidate": {"hint_k": 128, "hint_period_s": 2.0, "hybrid_alpha": 0.9, "rrf_k": 90, "vote_w": 0.9}}
+{"run": "conveyor_ucb-s43", "kind": "score", "agent": "llm-gen-1", "score": -8.333333333333334e-06, "candidate": {"hint_k": 8, "hint_period_s": 30.0, "hybrid_alpha": 0.1, "rrf_k": 40, "vote_w": 0.6}}
+{"run": "conveyor_ucb-s43", "kind": "score", "agent": "llm-gen-1", "score": 0.0019500000000000075, "candidate": {"hint_k": 64, "hint_period_s": 1.0, "hybrid_alpha": 0.3, "rrf_k": 80, "vote_w": 0.2}}
+{"run": "conveyor_ucb-s43", "kind": "proposal", "agent": "llm-gen-1", "candidate": {"hint_k": 256, "hint_period_s": 30.0, "hybrid_alpha": 0.2, "rrf_k": 50, "vote_w": 0.8}}
+{"run": "conveyor_ucb-s43", "kind": "proposal", "agent": "llm-gen-1", "candidate": {"hint_k": 128, "hint_period_s": 10.0, "hybrid_alpha": 0.6, "rrf_k": 20, "vote_w": 0.3}}
+{"run": "conveyor_ucb-s43", "kind": "score", "agent": "llm-gen-1", "score": -8.333333333333334e-06, "candidate": {"hint_k": 256, "hint_period_s": 30.0, "hybrid_alpha": 0.2, "rrf_k": 50, "vote_w": 0.8}}
+{"run": "conveyor_ucb-s43", "kind": "score", "agent": "llm-gen-1", "score": -2.5e-05, "candidate": {"hint_k": 128, "hint_period_s": 10.0, "hybrid_alpha": 0.6, "rrf_k": 20, "vote_w": 0.3}}
+{"run": "conveyor_ucb-s43", "kind": "proposal", "agent": "llm-gen-1", "candidate": {"hint_k": 256, "hint_period_s": 10.0, "hybrid_alpha": 0.2, "rrf_k": 20, "vote_w": 0.8}}
+{"run": "conveyor_ucb-s43", "kind": "proposal", "agent": "llm-gen-1", "candidate": {"hint_k": 512, "hint_period_s": 30.0, "hybrid_alpha": 0.1, "rrf_k": 80, "vote_w": 0.9}}
+{"run": "conveyor_ucb-s43", "kind": "proposal", "agent": "llm-gen-1", "candidate": {"hint_k": 32, "hint_period_s": 1.0, "hybrid_alpha": 0.4, "rrf_k": 40, "vote_w": 0.6}}
+{"run": "conveyor_ucb-s43", "kind": "score", "agent": "llm-gen-1", "score": -2.5e-05, "candidate": {"hint_k": 256, "hint_period_s": 10.0, "hybrid_alpha": 0.2, "rrf_k": 20, "vote_w": 0.8}}
+{"run": "conveyor_ucb-s43", "kind": "score", "agent": "llm-gen-1", "score": -8.333333333333334e-06, "candidate": {"hint_k": 512, "hint_period_s": 30.0, "hybrid_alpha": 0.1, "rrf_k": 80, "vote_w": 0.9}}
+{"run": "conveyor_ucb-s43", "kind": "score", "agent": "llm-gen-1", "score": 0.0014833333333333367, "candidate": {"hint_k": 32, "hint_period_s": 1.0, "hybrid_alpha": 0.4, "rrf_k": 40, "vote_w": 0.6}}
+{"run": "conveyor_speed-s43", "kind": "proposal", "agent": "llm-gen-1", "candidate": {"hint_k": 128, "hint_period_s": 30.0, "hybrid_alpha": 0.1, "rrf_k": 50, "vote_w": 0.9}}
+{"run": "conveyor_speed-s43", "kind": "score", "agent": "llm-gen-1", "score": -8.333333333333334e-06, "candidate": {"hint_k": 128, "hint_period_s": 30.0, "hybrid_alpha": 0.1, "rrf_k": 50, "vote_w": 0.9}}
+{"run": "llm_only-s43", "kind": "proposal", "agent": "llm-gen-1", "candidate": {"hint_k": 128, "hint_period_s": 30.0, "hybrid_alpha": 0.1, "rrf_k": 50, "vote_w": 0.9}}
+{"run": "llm_only-s43", "kind": "score", "agent": "llm-gen-1", "score": -8.333333333333334e-06, "candidate": {"hint_k": 128, "hint_period_s": 30.0, "hybrid_alpha": 0.1, "rrf_k": 50, "vote_w": 0.9}}
+{"run": "llm_only-s43", "kind": "proposal", "agent": "llm-gen-1", "candidate": {"hint_k": 64, "hint_period_s": 0.5, "hybrid_alpha": 0.2, "rrf_k": 20, "vote_w": 0.8}}
+{"run": "llm_only-s43", "kind": "proposal", "agent": "llm-gen-1", "candidate": {"hint_k": 128, "hint_period_s": 10.0, "hybrid_alpha": 0.8, "rrf_k": 50, "vote_w": 0.3}}
+{"run": "llm_only-s43", "kind": "proposal", "agent": "llm-gen-1", "candidate": {"hint_k": 16, "hint_period_s": 2.0, "hybrid_alpha": 0.1, "rrf_k": 80, "vote_w": 0.9}}
+{"run": "llm_only-s43", "kind": "score", "agent": "llm-gen-1", "score": 0.003366666666666671, "candidate": {"hint_k": 64, "hint_period_s": 0.5, "hybrid_alpha": 0.2, "rrf_k": 20, "vote_w": 0.8}}
+{"run": "llm_only-s43", "kind": "score", "agent": "llm-gen-1", "score": -2.5e-05, "candidate": {"hint_k": 128, "hint_period_s": 10.0, "hybrid_alpha": 0.8, "rrf_k": 50, "vote_w": 0.3}}
+{"run": "llm_only-s43", "kind": "score", "agent": "llm-gen-1", "score": 0.0006749999999999952, "candidate": {"hint_k": 16, "hint_period_s": 2.0, "hybrid_alpha": 0.1, "rrf_k": 80, "vote_w": 0.9}}
+{"run": "llm_only-s43", "kind": "proposal", "agent": "llm-gen-1", "candidate": {"hint_k": 128, "hint_period_s": 2.0, "hybrid_alpha": 0.9, "rrf_k": 90, "vote_w": 0.9}}
+{"run": "llm_only-s43", "kind": "proposal", "agent": "llm-gen-1", "candidate": {"hint_k": 8, "hint_period_s": 30.0, "hybrid_alpha": 0.1, "rrf_k": 40, "vote_w": 0.6}}
+{"run": "llm_only-s43", "kind": "proposal", "agent": "llm-gen-1", "candidate": {"hint_k": 64, "hint_period_s": 1.0, "hybrid_alpha": 0.3, "rrf_k": 80, "vote_w": 0.2}}
+{"run": "llm_only-s43", "kind": "score", "agent": "llm-gen-1", "score": 0.0008083333333333416, "candidate": {"hint_k": 128, "hint_period_s": 2.0, "hybrid_alpha": 0.9, "rrf_k": 90, "vote_w": 0.9}}
+{"run": "llm_only-s43", "kind": "score", "agent": "llm-gen-1", "score": -8.333333333333334e-06, "candidate": {"hint_k": 8, "hint_period_s": 30.0, "hybrid_alpha": 0.1, "rrf_k": 40, "vote_w": 0.6}}
+{"run": "llm_only-s43", "kind": "score", "agent": "llm-gen-1", "score": 0.0019500000000000075, "candidate": {"hint_k": 64, "hint_period_s": 1.0, "hybrid_alpha": 0.3, "rrf_k": 80, "vote_w": 0.2}}
+{"run": "llm_only-s43", "kind": "proposal", "agent": "llm-gen-1", "candidate": {"hint_k": 256, "hint_period_s": 30.0, "hybrid_alpha": 0.2, "rrf_k": 50, "vote_w": 0.8}}
+{"run": "llm_only-s43", "kind": "proposal", "agent": "llm-gen-1", "candidate": {"hint_k": 128, "hint_period_s": 10.0, "hybrid_alpha": 0.6, "rrf_k": 20, "vote_w": 0.3}}
+{"run": "llm_only-s43", "kind": "score", "agent": "llm-gen-1", "score": -8.333333333333334e-06, "candidate": {"hint_k": 256, "hint_period_s": 30.0, "hybrid_alpha": 0.2, "rrf_k": 50, "vote_w": 0.8}}
+{"run": "llm_only-s43", "kind": "score", "agent": "llm-gen-1", "score": -2.5e-05, "candidate": {"hint_k": 128, "hint_period_s": 10.0, "hybrid_alpha": 0.6, "rrf_k": 20, "vote_w": 0.3}}
+{"run": "llm_only-s43", "kind": "proposal", "agent": "llm-gen-1", "candidate": {"hint_k": 256, "hint_period_s": 10.0, "hybrid_alpha": 0.2, "rrf_k": 20, "vote_w": 0.8}}
+{"run": "llm_only-s43", "kind": "proposal", "agent": "llm-gen-1", "candidate": {"hint_k": 512, "hint_period_s": 30.0, "hybrid_alpha": 0.1, "rrf_k": 80, "vote_w": 0.9}}
+{"run": "llm_only-s43", "kind": "proposal", "agent": "llm-gen-1", "candidate": {"hint_k": 32, "hint_period_s": 1.0, "hybrid_alpha": 0.4, "rrf_k": 40, "vote_w": 0.6}}
+{"run": "llm_only-s43", "kind": "score", "agent": "llm-gen-1", "score": -2.5e-05, "candidate": {"hint_k": 256, "hint_period_s": 10.0, "hybrid_alpha": 0.2, "rrf_k": 20, "vote_w": 0.8}}
+{"run": "llm_only-s43", "kind": "score", "agent": "llm-gen-1", "score": -8.333333333333334e-06, "candidate": {"hint_k": 512, "hint_period_s": 30.0, "hybrid_alpha": 0.1, "rrf_k": 80, "vote_w": 0.9}}
+{"run": "llm_only-s43", "kind": "score", "agent": "llm-gen-1", "score": 0.0014833333333333367, "candidate": {"hint_k": 32, "hint_period_s": 1.0, "hybrid_alpha": 0.4, "rrf_k": 40, "vote_w": 0.6}}
+{"run": "llm_only-s43", "kind": "reject", "agent": "llm-gen-1", "reason": "json_error"}
+{"run": "llm_only-s43", "kind": "proposal", "agent": "llm-gen-1", "candidate": {"hint_k": 32, "hint_period_s": 5.0, "hybrid_alpha": 0.5, "rrf_k": 60, "vote_w": 0.5}}
+{"run": "llm_only-s43", "kind": "proposal", "agent": "llm-gen-1", "candidate": {"hint_k": 256, "hint_period_s": 0.1, "hybrid_alpha": 1.0, "rrf_k": 50, "vote_w": 0.8}}
+{"run": "llm_only-s43", "kind": "proposal", "agent": "llm-gen-1", "candidate": {"hint_k": 256, "hint_period_s": 10.0, "hybrid_alpha": 0.5, "rrf_k": 70, "vote_w": 0.7}}
+{"run": "llm_only-s43", "kind": "score", "agent": "llm-gen-1", "score": -5e-05, "candidate": {"hint_k": 32, "hint_period_s": 5.0, "hybrid_alpha": 0.5, "rrf_k": 60, "vote_w": 0.5}}
+{"run": "llm_only-s43", "kind": "score", "agent": "llm-gen-1", "score": 0.019033333333333336, "candidate": {"hint_k": 256, "hint_period_s": 0.1, "hybrid_alpha": 1.0, "rrf_k": 50, "vote_w": 0.8}}
+{"run": "llm_only-s43", "kind": "score", "agent": "llm-gen-1", "score": -2.5e-05, "candidate": {"hint_k": 256, "hint_period_s": 10.0, "hybrid_alpha": 0.5, "rrf_k": 70, "vote_w": 0.7}}
+{"run": "llm_only-s43", "kind": "proposal", "agent": "llm-gen-1", "candidate": {"hint_k": 64, "hint_period_s": 10.0, "hybrid_alpha": 0.7, "rrf_k": 20, "vote_w": 0.3}}
+{"run": "llm_only-s43", "kind": "proposal", "agent": "llm-gen-1", "candidate": {"hint_k": 128, "hint_period_s": 30.0, "hybrid_alpha": 0.9, "rrf_k": 80, "vote_w": 0.9}}
+{"run": "llm_only-s43", "kind": "proposal", "agent": "llm-gen-1", "candidate": {"hint_k": 16, "hint_period_s": 1.0, "hybrid_alpha": 0.2, "rrf_k": 40, "vote_w": 0.1}}
+{"run": "llm_only-s43", "kind": "score", "agent": "llm-gen-1", "score": -2.5e-05, "candidate": {"hint_k": 64, "hint_period_s": 10.0, "hybrid_alpha": 0.7, "rrf_k": 20, "vote_w": 0.3}}
+{"run": "llm_only-s43", "kind": "score", "agent": "llm-gen-1", "score": -8.333333333333334e-06, "candidate": {"hint_k": 128, "hint_period_s": 30.0, "hybrid_alpha": 0.9, "rrf_k": 80, "vote_w": 0.9}}
+{"run": "llm_only-s43", "kind": "score", "agent": "llm-gen-1", "score": 0.0013500000000000042, "candidate": {"hint_k": 16, "hint_period_s": 1.0, "hybrid_alpha": 0.2, "rrf_k": 40, "vote_w": 0.1}}
+{"run": "llm_only-s43", "kind": "proposal", "agent": "llm-gen-1", "candidate": {"hint_k": 128, "hint_period_s": 10.0, "hybrid_alpha": 0.8, "rrf_k": 80, "vote_w": 0.6}}
+{"run": "llm_only-s43", "kind": "proposal", "agent": "llm-gen-1", "candidate": {"hint_k": 32, "hint_period_s": 2.0, "hybrid_alpha": 0.5, "rrf_k": 50, "vote_w": 0.3}}
+{"run": "llm_only-s43", "kind": "proposal", "agent": "llm-gen-1", "candidate": {"hint_k": 64, "hint_period_s": 5.0, "hybrid_alpha": 0.9, "rrf_k": 90, "vote_w": 0.9}}
+{"run": "llm_only-s43", "kind": "proposal", "agent": "llm-gen-1", "candidate": {"hint_k": 4, "hint_period_s": 1.0, "hybrid_alpha": 0.1, "rrf_k": 40, "vote_w": 0.2}}
+{"run": "llm_only-s43", "kind": "score", "agent": "llm-gen-1", "score": -2.5e-05, "candidate": {"hint_k": 128, "hint_period_s": 10.0, "hybrid_alpha": 0.8, "rrf_k": 80, "vote_w": 0.6}}
+{"run": "llm_only-s43", "kind": "score", "agent": "llm-gen-1", "score": 0.0011416666666666658, "candidate": {"hint_k": 32, "hint_period_s": 2.0, "hybrid_alpha": 0.5, "rrf_k": 50, "vote_w": 0.3}}
+{"run": "llm_only-s43", "kind": "score", "agent": "llm-gen-1", "score": -5e-05, "candidate": {"hint_k": 64, "hint_period_s": 5.0, "hybrid_alpha": 0.9, "rrf_k": 90, "vote_w": 0.9}}
+{"run": "llm_only-s43", "kind": "score", "agent": "llm-gen-1", "score": 0.0002833333333333301, "candidate": {"hint_k": 4, "hint_period_s": 1.0, "hybrid_alpha": 0.1, "rrf_k": 40, "vote_w": 0.2}}
+{"run": "llm_only-s43", "kind": "reject", "agent": "llm-gen-1", "reason": "json_error"}
+{"run": "conveyor_ucb-s44", "kind": "proposal", "agent": "llm-gen-1", "candidate": {"hint_k": 128, "hint_period_s": 30.0, "hybrid_alpha": 0.1, "rrf_k": 50, "vote_w": 0.9}}
+{"run": "conveyor_ucb-s44", "kind": "score", "agent": "llm-gen-1", "score": -8.333333333333334e-06, "candidate": {"hint_k": 128, "hint_period_s": 30.0, "hybrid_alpha": 0.1, "rrf_k": 50, "vote_w": 0.9}}
+{"run": "conveyor_ucb-s44", "kind": "proposal", "agent": "llm-gen-1", "candidate": {"hint_k": 64, "hint_period_s": 0.5, "hybrid_alpha": 0.2, "rrf_k": 20, "vote_w": 0.8}}
+{"run": "conveyor_ucb-s44", "kind": "proposal", "agent": "llm-gen-1", "candidate": {"hint_k": 128, "hint_period_s": 10.0, "hybrid_alpha": 0.8, "rrf_k": 50, "vote_w": 0.3}}
+{"run": "conveyor_ucb-s44", "kind": "proposal", "agent": "llm-gen-1", "candidate": {"hint_k": 16, "hint_period_s": 2.0, "hybrid_alpha": 0.1, "rrf_k": 80, "vote_w": 0.9}}
+{"run": "conveyor_ucb-s44", "kind": "score", "agent": "llm-gen-1", "score": 0.003366666666666671, "candidate": {"hint_k": 64, "hint_period_s": 0.5, "hybrid_alpha": 0.2, "rrf_k": 20, "vote_w": 0.8}}
+{"run": "conveyor_ucb-s44", "kind": "score", "agent": "llm-gen-1", "score": -2.5e-05, "candidate": {"hint_k": 128, "hint_period_s": 10.0, "hybrid_alpha": 0.8, "rrf_k": 50, "vote_w": 0.3}}
+{"run": "conveyor_ucb-s44", "kind": "score", "agent": "llm-gen-1", "score": 0.0006749999999999952, "candidate": {"hint_k": 16, "hint_period_s": 2.0, "hybrid_alpha": 0.1, "rrf_k": 80, "vote_w": 0.9}}
+{"run": "conveyor_ucb-s44", "kind": "proposal", "agent": "llm-gen-1", "candidate": {"hint_k": 128, "hint_period_s": 2.0, "hybrid_alpha": 0.9, "rrf_k": 90, "vote_w": 0.9}}
+{"run": "conveyor_ucb-s44", "kind": "proposal", "agent": "llm-gen-1", "candidate": {"hint_k": 8, "hint_period_s": 30.0, "hybrid_alpha": 0.1, "rrf_k": 40, "vote_w": 0.6}}
+{"run": "conveyor_ucb-s44", "kind": "proposal", "agent": "llm-gen-1", "candidate": {"hint_k": 64, "hint_period_s": 1.0, "hybrid_alpha": 0.3, "rrf_k": 80, "vote_w": 0.2}}
+{"run": "conveyor_ucb-s44", "kind": "score", "agent": "llm-gen-1", "score": 0.0008083333333333416, "candidate": {"hint_k": 128, "hint_period_s": 2.0, "hybrid_alpha": 0.9, "rrf_k": 90, "vote_w": 0.9}}
+{"run": "conveyor_ucb-s44", "kind": "score", "agent": "llm-gen-1", "score": -8.333333333333334e-06, "candidate": {"hint_k": 8, "hint_period_s": 30.0, "hybrid_alpha": 0.1, "rrf_k": 40, "vote_w": 0.6}}
+{"run": "conveyor_ucb-s44", "kind": "score", "agent": "llm-gen-1", "score": 0.0019500000000000075, "candidate": {"hint_k": 64, "hint_period_s": 1.0, "hybrid_alpha": 0.3, "rrf_k": 80, "vote_w": 0.2}}
+{"run": "conveyor_ucb-s44", "kind": "proposal", "agent": "llm-gen-1", "candidate": {"hint_k": 256, "hint_period_s": 30.0, "hybrid_alpha": 0.2, "rrf_k": 50, "vote_w": 0.8}}
+{"run": "conveyor_ucb-s44", "kind": "proposal", "agent": "llm-gen-1", "candidate": {"hint_k": 128, "hint_period_s": 10.0, "hybrid_alpha": 0.6, "rrf_k": 20, "vote_w": 0.3}}
+{"run": "conveyor_ucb-s44", "kind": "score", "agent": "llm-gen-1", "score": -8.333333333333334e-06, "candidate": {"hint_k": 256, "hint_period_s": 30.0, "hybrid_alpha": 0.2, "rrf_k": 50, "vote_w": 0.8}}
+{"run": "conveyor_ucb-s44", "kind": "score", "agent": "llm-gen-1", "score": -2.5e-05, "candidate": {"hint_k": 128, "hint_period_s": 10.0, "hybrid_alpha": 0.6, "rrf_k": 20, "vote_w": 0.3}}
+{"run": "conveyor_ucb-s44", "kind": "proposal", "agent": "llm-gen-1", "candidate": {"hint_k": 256, "hint_period_s": 10.0, "hybrid_alpha": 0.2, "rrf_k": 20, "vote_w": 0.8}}
+{"run": "conveyor_ucb-s44", "kind": "proposal", "agent": "llm-gen-1", "candidate": {"hint_k": 512, "hint_period_s": 30.0, "hybrid_alpha": 0.1, "rrf_k": 80, "vote_w": 0.9}}
+{"run": "conveyor_ucb-s44", "kind": "proposal", "agent": "llm-gen-1", "candidate": {"hint_k": 32, "hint_period_s": 1.0, "hybrid_alpha": 0.4, "rrf_k": 40, "vote_w": 0.6}}
+{"run": "conveyor_ucb-s44", "kind": "score", "agent": "llm-gen-1", "score": -2.5e-05, "candidate": {"hint_k": 256, "hint_period_s": 10.0, "hybrid_alpha": 0.2, "rrf_k": 20, "vote_w": 0.8}}
+{"run": "conveyor_ucb-s44", "kind": "score", "agent": "llm-gen-1", "score": -8.333333333333334e-06, "candidate": {"hint_k": 512, "hint_period_s": 30.0, "hybrid_alpha": 0.1, "rrf_k": 80, "vote_w": 0.9}}
+{"run": "conveyor_ucb-s44", "kind": "score", "agent": "llm-gen-1", "score": 0.0014833333333333367, "candidate": {"hint_k": 32, "hint_period_s": 1.0, "hybrid_alpha": 0.4, "rrf_k": 40, "vote_w": 0.6}}
+{"run": "conveyor_speed-s44", "kind": "proposal", "agent": "llm-gen-1", "candidate": {"hint_k": 128, "hint_period_s": 30.0, "hybrid_alpha": 0.1, "rrf_k": 50, "vote_w": 0.9}}
+{"run": "conveyor_speed-s44", "kind": "score", "agent": "llm-gen-1", "score": -8.333333333333334e-06, "candidate": {"hint_k": 128, "hint_period_s": 30.0, "hybrid_alpha": 0.1, "rrf_k": 50, "vote_w": 0.9}}
+{"run": "llm_only-s44", "kind": "proposal", "agent": "llm-gen-1", "candidate": {"hint_k": 128, "hint_period_s": 30.0, "hybrid_alpha": 0.1, "rrf_k": 50, "vote_w": 0.9}}
+{"run": "llm_only-s44", "kind": "score", "agent": "llm-gen-1", "score": -8.333333333333334e-06, "candidate": {"hint_k": 128, "hint_period_s": 30.0, "hybrid_alpha": 0.1, "rrf_k": 50, "vote_w": 0.9}}
+{"run": "llm_only-s44", "kind": "proposal", "agent": "llm-gen-1", "candidate": {"hint_k": 64, "hint_period_s": 0.5, "hybrid_alpha": 0.2, "rrf_k": 20, "vote_w": 0.8}}
+{"run": "llm_only-s44", "kind": "proposal", "agent": "llm-gen-1", "candidate": {"hint_k": 128, "hint_period_s": 10.0, "hybrid_alpha": 0.8, "rrf_k": 50, "vote_w": 0.3}}
+{"run": "llm_only-s44", "kind": "proposal", "agent": "llm-gen-1", "candidate": {"hint_k": 16, "hint_period_s": 2.0, "hybrid_alpha": 0.1, "rrf_k": 80, "vote_w": 0.9}}
+{"run": "llm_only-s44", "kind": "score", "agent": "llm-gen-1", "score": 0.003366666666666671, "candidate": {"hint_k": 64, "hint_period_s": 0.5, "hybrid_alpha": 0.2, "rrf_k": 20, "vote_w": 0.8}}
+{"run": "llm_only-s44", "kind": "score", "agent": "llm-gen-1", "score": -2.5e-05, "candidate": {"hint_k": 128, "hint_period_s": 10.0, "hybrid_alpha": 0.8, "rrf_k": 50, "vote_w": 0.3}}
+{"run": "llm_only-s44", "kind": "score", "agent": "llm-gen-1", "score": 0.0006749999999999952, "candidate": {"hint_k": 16, "hint_period_s": 2.0, "hybrid_alpha": 0.1, "rrf_k": 80, "vote_w": 0.9}}
+{"run": "llm_only-s44", "kind": "proposal", "agent": "llm-gen-1", "candidate": {"hint_k": 128, "hint_period_s": 2.0, "hybrid_alpha": 0.9, "rrf_k": 90, "vote_w": 0.9}}
+{"run": "llm_only-s44", "kind": "proposal", "agent": "llm-gen-1", "candidate": {"hint_k": 8, "hint_period_s": 30.0, "hybrid_alpha": 0.1, "rrf_k": 40, "vote_w": 0.6}}
+{"run": "llm_only-s44", "kind": "proposal", "agent": "llm-gen-1", "candidate": {"hint_k": 64, "hint_period_s": 1.0, "hybrid_alpha": 0.3, "rrf_k": 80, "vote_w": 0.2}}
+{"run": "llm_only-s44", "kind": "score", "agent": "llm-gen-1", "score": 0.0008083333333333416, "candidate": {"hint_k": 128, "hint_period_s": 2.0, "hybrid_alpha": 0.9, "rrf_k": 90, "vote_w": 0.9}}
+{"run": "llm_only-s44", "kind": "score", "agent": "llm-gen-1", "score": -8.333333333333334e-06, "candidate": {"hint_k": 8, "hint_period_s": 30.0, "hybrid_alpha": 0.1, "rrf_k": 40, "vote_w": 0.6}}
+{"run": "llm_only-s44", "kind": "score", "agent": "llm-gen-1", "score": 0.0019500000000000075, "candidate": {"hint_k": 64, "hint_period_s": 1.0, "hybrid_alpha": 0.3, "rrf_k": 80, "vote_w": 0.2}}
+{"run": "llm_only-s44", "kind": "proposal", "agent": "llm-gen-1", "candidate": {"hint_k": 256, "hint_period_s": 30.0, "hybrid_alpha": 0.2, "rrf_k": 50, "vote_w": 0.8}}
+{"run": "llm_only-s44", "kind": "proposal", "agent": "llm-gen-1", "candidate": {"hint_k": 128, "hint_period_s": 10.0, "hybrid_alpha": 0.6, "rrf_k": 20, "vote_w": 0.3}}
+{"run": "llm_only-s44", "kind": "score", "agent": "llm-gen-1", "score": -8.333333333333334e-06, "candidate": {"hint_k": 256, "hint_period_s": 30.0, "hybrid_alpha": 0.2, "rrf_k": 50, "vote_w": 0.8}}
+{"run": "llm_only-s44", "kind": "score", "agent": "llm-gen-1", "score": -2.5e-05, "candidate": {"hint_k": 128, "hint_period_s": 10.0, "hybrid_alpha": 0.6, "rrf_k": 20, "vote_w": 0.3}}
+{"run": "llm_only-s44", "kind": "proposal", "agent": "llm-gen-1", "candidate": {"hint_k": 256, "hint_period_s": 10.0, "hybrid_alpha": 0.2, "rrf_k": 20, "vote_w": 0.8}}
+{"run": "llm_only-s44", "kind": "proposal", "agent": "llm-gen-1", "candidate": {"hint_k": 512, "hint_period_s": 30.0, "hybrid_alpha": 0.1, "rrf_k": 80, "vote_w": 0.9}}
+{"run": "llm_only-s44", "kind": "proposal", "agent": "llm-gen-1", "candidate": {"hint_k": 32, "hint_period_s": 1.0, "hybrid_alpha": 0.4, "rrf_k": 40, "vote_w": 0.6}}
+{"run": "llm_only-s44", "kind": "score", "agent": "llm-gen-1", "score": -2.5e-05, "candidate": {"hint_k": 256, "hint_period_s": 10.0, "hybrid_alpha": 0.2, "rrf_k": 20, "vote_w": 0.8}}
+{"run": "llm_only-s44", "kind": "score", "agent": "llm-gen-1", "score": -8.333333333333334e-06, "candidate": {"hint_k": 512, "hint_period_s": 30.0, "hybrid_alpha": 0.1, "rrf_k": 80, "vote_w": 0.9}}
+{"run": "llm_only-s44", "kind": "score", "agent": "llm-gen-1", "score": 0.0014833333333333367, "candidate": {"hint_k": 32, "hint_period_s": 1.0, "hybrid_alpha": 0.4, "rrf_k": 40, "vote_w": 0.6}}
+{"run": "llm_only-s44", "kind": "reject", "agent": "llm-gen-1", "reason": "json_error"}
+{"run": "llm_only-s44", "kind": "proposal", "agent": "llm-gen-1", "candidate": {"hint_k": 32, "hint_period_s": 5.0, "hybrid_alpha": 0.5, "rrf_k": 60, "vote_w": 0.5}}
+{"run": "llm_only-s44", "kind": "proposal", "agent": "llm-gen-1", "candidate": {"hint_k": 256, "hint_period_s": 0.1, "hybrid_alpha": 1.0, "rrf_k": 50, "vote_w": 0.8}}
+{"run": "llm_only-s44", "kind": "proposal", "agent": "llm-gen-1", "candidate": {"hint_k": 256, "hint_period_s": 10.0, "hybrid_alpha": 0.5, "rrf_k": 70, "vote_w": 0.7}}
+{"run": "llm_only-s44", "kind": "score", "agent": "llm-gen-1", "score": -5e-05, "candidate": {"hint_k": 32, "hint_period_s": 5.0, "hybrid_alpha": 0.5, "rrf_k": 60, "vote_w": 0.5}}
+{"run": "llm_only-s44", "kind": "score", "agent": "llm-gen-1", "score": 0.019033333333333336, "candidate": {"hint_k": 256, "hint_period_s": 0.1, "hybrid_alpha": 1.0, "rrf_k": 50, "vote_w": 0.8}}
+{"run": "llm_only-s44", "kind": "score", "agent": "llm-gen-1", "score": -2.5e-05, "candidate": {"hint_k": 256, "hint_period_s": 10.0, "hybrid_alpha": 0.5, "rrf_k": 70, "vote_w": 0.7}}
+{"run": "llm_only-s44", "kind": "proposal", "agent": "llm-gen-1", "candidate": {"hint_k": 64, "hint_period_s": 10.0, "hybrid_alpha": 0.7, "rrf_k": 20, "vote_w": 0.3}}
+{"run": "llm_only-s44", "kind": "proposal", "agent": "llm-gen-1", "candidate": {"hint_k": 128, "hint_period_s": 30.0, "hybrid_alpha": 0.9, "rrf_k": 80, "vote_w": 0.9}}
+{"run": "llm_only-s44", "kind": "proposal", "agent": "llm-gen-1", "candidate": {"hint_k": 16, "hint_period_s": 1.0, "hybrid_alpha": 0.2, "rrf_k": 40, "vote_w": 0.1}}
+{"run": "llm_only-s44", "kind": "score", "agent": "llm-gen-1", "score": -2.5e-05, "candidate": {"hint_k": 64, "hint_period_s": 10.0, "hybrid_alpha": 0.7, "rrf_k": 20, "vote_w": 0.3}}
+{"run": "llm_only-s44", "kind": "score", "agent": "llm-gen-1", "score": -8.333333333333334e-06, "candidate": {"hint_k": 128, "hint_period_s": 30.0, "hybrid_alpha": 0.9, "rrf_k": 80, "vote_w": 0.9}}
+{"run": "llm_only-s44", "kind": "score", "agent": "llm-gen-1", "score": 0.0013500000000000042, "candidate": {"hint_k": 16, "hint_period_s": 1.0, "hybrid_alpha": 0.2, "rrf_k": 40, "vote_w": 0.1}}
+{"run": "llm_only-s44", "kind": "proposal", "agent": "llm-gen-1", "candidate": {"hint_k": 128, "hint_period_s": 10.0, "hybrid_alpha": 0.8, "rrf_k": 80, "vote_w": 0.6}}
+{"run": "llm_only-s44", "kind": "proposal", "agent": "llm-gen-1", "candidate": {"hint_k": 32, "hint_period_s": 2.0, "hybrid_alpha": 0.5, "rrf_k": 50, "vote_w": 0.3}}
+{"run": "llm_only-s44", "kind": "proposal", "agent": "llm-gen-1", "candidate": {"hint_k": 64, "hint_period_s": 5.0, "hybrid_alpha": 0.9, "rrf_k": 90, "vote_w": 0.9}}
+{"run": "llm_only-s44", "kind": "proposal", "agent": "llm-gen-1", "candidate": {"hint_k": 4, "hint_period_s": 1.0, "hybrid_alpha": 0.1, "rrf_k": 40, "vote_w": 0.2}}
+{"run": "llm_only-s44", "kind": "score", "agent": "llm-gen-1", "score": -2.5e-05, "candidate": {"hint_k": 128, "hint_period_s": 10.0, "hybrid_alpha": 0.8, "rrf_k": 80, "vote_w": 0.6}}
+{"run": "llm_only-s44", "kind": "score", "agent": "llm-gen-1", "score": 0.0011416666666666658, "candidate": {"hint_k": 32, "hint_period_s": 2.0, "hybrid_alpha": 0.5, "rrf_k": 50, "vote_w": 0.3}}
+{"run": "llm_only-s44", "kind": "score", "agent": "llm-gen-1", "score": -5e-05, "candidate": {"hint_k": 64, "hint_period_s": 5.0, "hybrid_alpha": 0.9, "rrf_k": 90, "vote_w": 0.9}}
+{"run": "llm_only-s44", "kind": "score", "agent": "llm-gen-1", "score": 0.0002833333333333301, "candidate": {"hint_k": 4, "hint_period_s": 1.0, "hybrid_alpha": 0.1, "rrf_k": 40, "vote_w": 0.2}}
+{"run": "llm_only-s44", "kind": "reject", "agent": "llm-gen-1", "reason": "json_error"}
+{"run": "conveyor_ucb-s45", "kind": "proposal", "agent": "llm-gen-1", "candidate": {"hint_k": 128, "hint_period_s": 30.0, "hybrid_alpha": 0.1, "rrf_k": 50, "vote_w": 0.9}}
+{"run": "conveyor_ucb-s45", "kind": "score", "agent": "llm-gen-1", "score": -8.333333333333334e-06, "candidate": {"hint_k": 128, "hint_period_s": 30.0, "hybrid_alpha": 0.1, "rrf_k": 50, "vote_w": 0.9}}
+{"run": "conveyor_ucb-s45", "kind": "proposal", "agent": "llm-gen-1", "candidate": {"hint_k": 64, "hint_period_s": 0.5, "hybrid_alpha": 0.2, "rrf_k": 20, "vote_w": 0.8}}
+{"run": "conveyor_ucb-s45", "kind": "proposal", "agent": "llm-gen-1", "candidate": {"hint_k": 128, "hint_period_s": 10.0, "hybrid_alpha": 0.8, "rrf_k": 50, "vote_w": 0.3}}
+{"run": "conveyor_ucb-s45", "kind": "proposal", "agent": "llm-gen-1", "candidate": {"hint_k": 16, "hint_period_s": 2.0, "hybrid_alpha": 0.1, "rrf_k": 80, "vote_w": 0.9}}
+{"run": "conveyor_ucb-s45", "kind": "score", "agent": "llm-gen-1", "score": 0.003366666666666671, "candidate": {"hint_k": 64, "hint_period_s": 0.5, "hybrid_alpha": 0.2, "rrf_k": 20, "vote_w": 0.8}}
+{"run": "conveyor_ucb-s45", "kind": "score", "agent": "llm-gen-1", "score": -2.5e-05, "candidate": {"hint_k": 128, "hint_period_s": 10.0, "hybrid_alpha": 0.8, "rrf_k": 50, "vote_w": 0.3}}
+{"run": "conveyor_ucb-s45", "kind": "score", "agent": "llm-gen-1", "score": 0.0006749999999999952, "candidate": {"hint_k": 16, "hint_period_s": 2.0, "hybrid_alpha": 0.1, "rrf_k": 80, "vote_w": 0.9}}
+{"run": "conveyor_ucb-s45", "kind": "proposal", "agent": "llm-gen-1", "candidate": {"hint_k": 128, "hint_period_s": 2.0, "hybrid_alpha": 0.9, "rrf_k": 90, "vote_w": 0.9}}
+{"run": "conveyor_ucb-s45", "kind": "proposal", "agent": "llm-gen-1", "candidate": {"hint_k": 8, "hint_period_s": 30.0, "hybrid_alpha": 0.1, "rrf_k": 40, "vote_w": 0.6}}
+{"run": "conveyor_ucb-s45", "kind": "proposal", "agent": "llm-gen-1", "candidate": {"hint_k": 64, "hint_period_s": 1.0, "hybrid_alpha": 0.3, "rrf_k": 80, "vote_w": 0.2}}
+{"run": "conveyor_ucb-s45", "kind": "score", "agent": "llm-gen-1", "score": 0.0008083333333333416, "candidate": {"hint_k": 128, "hint_period_s": 2.0, "hybrid_alpha": 0.9, "rrf_k": 90, "vote_w": 0.9}}
+{"run": "conveyor_ucb-s45", "kind": "score", "agent": "llm-gen-1", "score": -8.333333333333334e-06, "candidate": {"hint_k": 8, "hint_period_s": 30.0, "hybrid_alpha": 0.1, "rrf_k": 40, "vote_w": 0.6}}
+{"run": "conveyor_ucb-s45", "kind": "score", "agent": "llm-gen-1", "score": 0.0019500000000000075, "candidate": {"hint_k": 64, "hint_period_s": 1.0, "hybrid_alpha": 0.3, "rrf_k": 80, "vote_w": 0.2}}
+{"run": "conveyor_ucb-s45", "kind": "proposal", "agent": "llm-gen-1", "candidate": {"hint_k": 256, "hint_period_s": 30.0, "hybrid_alpha": 0.2, "rrf_k": 50, "vote_w": 0.8}}
+{"run": "conveyor_ucb-s45", "kind": "proposal", "agent": "llm-gen-1", "candidate": {"hint_k": 128, "hint_period_s": 10.0, "hybrid_alpha": 0.6, "rrf_k": 20, "vote_w": 0.3}}
+{"run": "conveyor_ucb-s45", "kind": "score", "agent": "llm-gen-1", "score": -8.333333333333334e-06, "candidate": {"hint_k": 256, "hint_period_s": 30.0, "hybrid_alpha": 0.2, "rrf_k": 50, "vote_w": 0.8}}
+{"run": "conveyor_ucb-s45", "kind": "score", "agent": "llm-gen-1", "score": -2.5e-05, "candidate": {"hint_k": 128, "hint_period_s": 10.0, "hybrid_alpha": 0.6, "rrf_k": 20, "vote_w": 0.3}}
+{"run": "conveyor_ucb-s45", "kind": "proposal", "agent": "llm-gen-1", "candidate": {"hint_k": 256, "hint_period_s": 10.0, "hybrid_alpha": 0.2, "rrf_k": 20, "vote_w": 0.8}}
+{"run": "conveyor_ucb-s45", "kind": "proposal", "agent": "llm-gen-1", "candidate": {"hint_k": 512, "hint_period_s": 30.0, "hybrid_alpha": 0.1, "rrf_k": 80, "vote_w": 0.9}}
+{"run": "conveyor_ucb-s45", "kind": "proposal", "agent": "llm-gen-1", "candidate": {"hint_k": 32, "hint_period_s": 1.0, "hybrid_alpha": 0.4, "rrf_k": 40, "vote_w": 0.6}}
+{"run": "conveyor_ucb-s45", "kind": "score", "agent": "llm-gen-1", "score": -2.5e-05, "candidate": {"hint_k": 256, "hint_period_s": 10.0, "hybrid_alpha": 0.2, "rrf_k": 20, "vote_w": 0.8}}
+{"run": "conveyor_ucb-s45", "kind": "score", "agent": "llm-gen-1", "score": -8.333333333333334e-06, "candidate": {"hint_k": 512, "hint_period_s": 30.0, "hybrid_alpha": 0.1, "rrf_k": 80, "vote_w": 0.9}}
+{"run": "conveyor_ucb-s45", "kind": "score", "agent": "llm-gen-1", "score": 0.0014833333333333367, "candidate": {"hint_k": 32, "hint_period_s": 1.0, "hybrid_alpha": 0.4, "rrf_k": 40, "vote_w": 0.6}}
+{"run": "conveyor_speed-s45", "kind": "proposal", "agent": "llm-gen-1", "candidate": {"hint_k": 128, "hint_period_s": 30.0, "hybrid_alpha": 0.1, "rrf_k": 50, "vote_w": 0.9}}
+{"run": "conveyor_speed-s45", "kind": "score", "agent": "llm-gen-1", "score": -8.333333333333334e-06, "candidate": {"hint_k": 128, "hint_period_s": 30.0, "hybrid_alpha": 0.1, "rrf_k": 50, "vote_w": 0.9}}
+{"run": "llm_only-s45", "kind": "proposal", "agent": "llm-gen-1", "candidate": {"hint_k": 128, "hint_period_s": 30.0, "hybrid_alpha": 0.1, "rrf_k": 50, "vote_w": 0.9}}
+{"run": "llm_only-s45", "kind": "score", "agent": "llm-gen-1", "score": -8.333333333333334e-06, "candidate": {"hint_k": 128, "hint_period_s": 30.0, "hybrid_alpha": 0.1, "rrf_k": 50, "vote_w": 0.9}}
+{"run": "llm_only-s45", "kind": "proposal", "agent": "llm-gen-1", "candidate": {"hint_k": 64, "hint_period_s": 0.5, "hybrid_alpha": 0.2, "rrf_k": 20, "vote_w": 0.8}}
+{"run": "llm_only-s45", "kind": "proposal", "agent": "llm-gen-1", "candidate": {"hint_k": 128, "hint_period_s": 10.0, "hybrid_alpha": 0.8, "rrf_k": 50, "vote_w": 0.3}}
+{"run": "llm_only-s45", "kind": "proposal", "agent": "llm-gen-1", "candidate": {"hint_k": 16, "hint_period_s": 2.0, "hybrid_alpha": 0.1, "rrf_k": 80, "vote_w": 0.9}}
+{"run": "llm_only-s45", "kind": "score", "agent": "llm-gen-1", "score": 0.003366666666666671, "candidate": {"hint_k": 64, "hint_period_s": 0.5, "hybrid_alpha": 0.2, "rrf_k": 20, "vote_w": 0.8}}
+{"run": "llm_only-s45", "kind": "score", "agent": "llm-gen-1", "score": -2.5e-05, "candidate": {"hint_k": 128, "hint_period_s": 10.0, "hybrid_alpha": 0.8, "rrf_k": 50, "vote_w": 0.3}}
+{"run": "llm_only-s45", "kind": "score", "agent": "llm-gen-1", "score": 0.0006749999999999952, "candidate": {"hint_k": 16, "hint_period_s": 2.0, "hybrid_alpha": 0.1, "rrf_k": 80, "vote_w": 0.9}}
+{"run": "llm_only-s45", "kind": "proposal", "agent": "llm-gen-1", "candidate": {"hint_k": 128, "hint_period_s": 2.0, "hybrid_alpha": 0.9, "rrf_k": 90, "vote_w": 0.9}}
+{"run": "llm_only-s45", "kind": "proposal", "agent": "llm-gen-1", "candidate": {"hint_k": 8, "hint_period_s": 30.0, "hybrid_alpha": 0.1, "rrf_k": 40, "vote_w": 0.6}}
+{"run": "llm_only-s45", "kind": "proposal", "agent": "llm-gen-1", "candidate": {"hint_k": 64, "hint_period_s": 1.0, "hybrid_alpha": 0.3, "rrf_k": 80, "vote_w": 0.2}}
+{"run": "llm_only-s45", "kind": "score", "agent": "llm-gen-1", "score": 0.0008083333333333416, "candidate": {"hint_k": 128, "hint_period_s": 2.0, "hybrid_alpha": 0.9, "rrf_k": 90, "vote_w": 0.9}}
+{"run": "llm_only-s45", "kind": "score", "agent": "llm-gen-1", "score": -8.333333333333334e-06, "candidate": {"hint_k": 8, "hint_period_s": 30.0, "hybrid_alpha": 0.1, "rrf_k": 40, "vote_w": 0.6}}
+{"run": "llm_only-s45", "kind": "score", "agent": "llm-gen-1", "score": 0.0019500000000000075, "candidate": {"hint_k": 64, "hint_period_s": 1.0, "hybrid_alpha": 0.3, "rrf_k": 80, "vote_w": 0.2}}
+{"run": "llm_only-s45", "kind": "proposal", "agent": "llm-gen-1", "candidate": {"hint_k": 256, "hint_period_s": 30.0, "hybrid_alpha": 0.2, "rrf_k": 50, "vote_w": 0.8}}
+{"run": "llm_only-s45", "kind": "proposal", "agent": "llm-gen-1", "candidate": {"hint_k": 128, "hint_period_s": 10.0, "hybrid_alpha": 0.6, "rrf_k": 20, "vote_w": 0.3}}
+{"run": "llm_only-s45", "kind": "score", "agent": "llm-gen-1", "score": -8.333333333333334e-06, "candidate": {"hint_k": 256, "hint_period_s": 30.0, "hybrid_alpha": 0.2, "rrf_k": 50, "vote_w": 0.8}}
+{"run": "llm_only-s45", "kind": "score", "agent": "llm-gen-1", "score": -2.5e-05, "candidate": {"hint_k": 128, "hint_period_s": 10.0, "hybrid_alpha": 0.6, "rrf_k": 20, "vote_w": 0.3}}
+{"run": "llm_only-s45", "kind": "proposal", "agent": "llm-gen-1", "candidate": {"hint_k": 256, "hint_period_s": 10.0, "hybrid_alpha": 0.2, "rrf_k": 20, "vote_w": 0.8}}
+{"run": "llm_only-s45", "kind": "proposal", "agent": "llm-gen-1", "candidate": {"hint_k": 512, "hint_period_s": 30.0, "hybrid_alpha": 0.1, "rrf_k": 80, "vote_w": 0.9}}
+{"run": "llm_only-s45", "kind": "proposal", "agent": "llm-gen-1", "candidate": {"hint_k": 32, "hint_period_s": 1.0, "hybrid_alpha": 0.4, "rrf_k": 40, "vote_w": 0.6}}
+{"run": "llm_only-s45", "kind": "score", "agent": "llm-gen-1", "score": -2.5e-05, "candidate": {"hint_k": 256, "hint_period_s": 10.0, "hybrid_alpha": 0.2, "rrf_k": 20, "vote_w": 0.8}}
+{"run": "llm_only-s45", "kind": "score", "agent": "llm-gen-1", "score": -8.333333333333334e-06, "candidate": {"hint_k": 512, "hint_period_s": 30.0, "hybrid_alpha": 0.1, "rrf_k": 80, "vote_w": 0.9}}
+{"run": "llm_only-s45", "kind": "score", "agent": "llm-gen-1", "score": 0.0014833333333333367, "candidate": {"hint_k": 32, "hint_period_s": 1.0, "hybrid_alpha": 0.4, "rrf_k": 40, "vote_w": 0.6}}
+{"run": "llm_only-s45", "kind": "reject", "agent": "llm-gen-1", "reason": "json_error"}
+{"run": "llm_only-s45", "kind": "proposal", "agent": "llm-gen-1", "candidate": {"hint_k": 32, "hint_period_s": 5.0, "hybrid_alpha": 0.5, "rrf_k": 60, "vote_w": 0.5}}
+{"run": "llm_only-s45", "kind": "proposal", "agent": "llm-gen-1", "candidate": {"hint_k": 256, "hint_period_s": 0.1, "hybrid_alpha": 1.0, "rrf_k": 50, "vote_w": 0.8}}
+{"run": "llm_only-s45", "kind": "proposal", "agent": "llm-gen-1", "candidate": {"hint_k": 256, "hint_period_s": 10.0, "hybrid_alpha": 0.5, "rrf_k": 70, "vote_w": 0.7}}
+{"run": "llm_only-s45", "kind": "score", "agent": "llm-gen-1", "score": -5e-05, "candidate": {"hint_k": 32, "hint_period_s": 5.0, "hybrid_alpha": 0.5, "rrf_k": 60, "vote_w": 0.5}}
+{"run": "llm_only-s45", "kind": "score", "agent": "llm-gen-1", "score": 0.019033333333333336, "candidate": {"hint_k": 256, "hint_period_s": 0.1, "hybrid_alpha": 1.0, "rrf_k": 50, "vote_w": 0.8}}
+{"run": "llm_only-s45", "kind": "score", "agent": "llm-gen-1", "score": -2.5e-05, "candidate": {"hint_k": 256, "hint_period_s": 10.0, "hybrid_alpha": 0.5, "rrf_k": 70, "vote_w": 0.7}}
+{"run": "llm_only-s45", "kind": "proposal", "agent": "llm-gen-1", "candidate": {"hint_k": 64, "hint_period_s": 10.0, "hybrid_alpha": 0.7, "rrf_k": 20, "vote_w": 0.3}}
+{"run": "llm_only-s45", "kind": "proposal", "agent": "llm-gen-1", "candidate": {"hint_k": 128, "hint_period_s": 30.0, "hybrid_alpha": 0.9, "rrf_k": 80, "vote_w": 0.9}}
+{"run": "llm_only-s45", "kind": "proposal", "agent": "llm-gen-1", "candidate": {"hint_k": 16, "hint_period_s": 1.0, "hybrid_alpha": 0.2, "rrf_k": 40, "vote_w": 0.1}}
+{"run": "llm_only-s45", "kind": "score", "agent": "llm-gen-1", "score": -2.5e-05, "candidate": {"hint_k": 64, "hint_period_s": 10.0, "hybrid_alpha": 0.7, "rrf_k": 20, "vote_w": 0.3}}
+{"run": "llm_only-s45", "kind": "score", "agent": "llm-gen-1", "score": -8.333333333333334e-06, "candidate": {"hint_k": 128, "hint_period_s": 30.0, "hybrid_alpha": 0.9, "rrf_k": 80, "vote_w": 0.9}}
+{"run": "llm_only-s45", "kind": "score", "agent": "llm-gen-1", "score": 0.0013500000000000042, "candidate": {"hint_k": 16, "hint_period_s": 1.0, "hybrid_alpha": 0.2, "rrf_k": 40, "vote_w": 0.1}}
+{"run": "llm_only-s45", "kind": "proposal", "agent": "llm-gen-1", "candidate": {"hint_k": 128, "hint_period_s": 10.0, "hybrid_alpha": 0.8, "rrf_k": 80, "vote_w": 0.6}}
+{"run": "llm_only-s45", "kind": "proposal", "agent": "llm-gen-1", "candidate": {"hint_k": 32, "hint_period_s": 2.0, "hybrid_alpha": 0.5, "rrf_k": 50, "vote_w": 0.3}}
+{"run": "llm_only-s45", "kind": "proposal", "agent": "llm-gen-1", "candidate": {"hint_k": 64, "hint_period_s": 5.0, "hybrid_alpha": 0.9, "rrf_k": 90, "vote_w": 0.9}}
+{"run": "llm_only-s45", "kind": "proposal", "agent": "llm-gen-1", "candidate": {"hint_k": 4, "hint_period_s": 1.0, "hybrid_alpha": 0.1, "rrf_k": 40, "vote_w": 0.2}}
+{"run": "llm_only-s45", "kind": "score", "agent": "llm-gen-1", "score": -2.5e-05, "candidate": {"hint_k": 128, "hint_period_s": 10.0, "hybrid_alpha": 0.8, "rrf_k": 80, "vote_w": 0.6}}
+{"run": "llm_only-s45", "kind": "score", "agent": "llm-gen-1", "score": 0.0011416666666666658, "candidate": {"hint_k": 32, "hint_period_s": 2.0, "hybrid_alpha": 0.5, "rrf_k": 50, "vote_w": 0.3}}
+{"run": "llm_only-s45", "kind": "score", "agent": "llm-gen-1", "score": -5e-05, "candidate": {"hint_k": 64, "hint_period_s": 5.0, "hybrid_alpha": 0.9, "rrf_k": 90, "vote_w": 0.9}}
+{"run": "llm_only-s45", "kind": "score", "agent": "llm-gen-1", "score": 0.0002833333333333301, "candidate": {"hint_k": 4, "hint_period_s": 1.0, "hybrid_alpha": 0.1, "rrf_k": 40, "vote_w": 0.2}}
+{"run": "llm_only-s45", "kind": "reject", "agent": "llm-gen-1", "reason": "json_error"}
+{"run": "conveyor_ucb-s46", "kind": "proposal", "agent": "llm-gen-1", "candidate": {"hint_k": 128, "hint_period_s": 30.0, "hybrid_alpha": 0.1, "rrf_k": 50, "vote_w": 0.9}}
+{"run": "conveyor_ucb-s46", "kind": "score", "agent": "llm-gen-1", "score": -8.333333333333334e-06, "candidate": {"hint_k": 128, "hint_period_s": 30.0, "hybrid_alpha": 0.1, "rrf_k": 50, "vote_w": 0.9}}
+{"run": "conveyor_ucb-s46", "kind": "proposal", "agent": "llm-gen-1", "candidate": {"hint_k": 64, "hint_period_s": 0.5, "hybrid_alpha": 0.2, "rrf_k": 20, "vote_w": 0.8}}
+{"run": "conveyor_ucb-s46", "kind": "proposal", "agent": "llm-gen-1", "candidate": {"hint_k": 128, "hint_period_s": 10.0, "hybrid_alpha": 0.8, "rrf_k": 50, "vote_w": 0.3}}
+{"run": "conveyor_ucb-s46", "kind": "proposal", "agent": "llm-gen-1", "candidate": {"hint_k": 16, "hint_period_s": 2.0, "hybrid_alpha": 0.1, "rrf_k": 80, "vote_w": 0.9}}
+{"run": "conveyor_ucb-s46", "kind": "score", "agent": "llm-gen-1", "score": 0.003366666666666671, "candidate": {"hint_k": 64, "hint_period_s": 0.5, "hybrid_alpha": 0.2, "rrf_k": 20, "vote_w": 0.8}}
+{"run": "conveyor_ucb-s46", "kind": "score", "agent": "llm-gen-1", "score": -2.5e-05, "candidate": {"hint_k": 128, "hint_period_s": 10.0, "hybrid_alpha": 0.8, "rrf_k": 50, "vote_w": 0.3}}
+{"run": "conveyor_ucb-s46", "kind": "score", "agent": "llm-gen-1", "score": 0.0006749999999999952, "candidate": {"hint_k": 16, "hint_period_s": 2.0, "hybrid_alpha": 0.1, "rrf_k": 80, "vote_w": 0.9}}
