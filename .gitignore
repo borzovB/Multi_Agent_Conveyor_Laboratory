@@ -5,6 +5,4 @@ sim_report_2A_top1
 out_model_2/
 .venv/
 ALL_START/data_holdout_multi_tenant/
-Введение.docx
-Мультиагентные технологии решения оптимизационных задач.docx
-ОТЧЕТ.docx
+*.docx
