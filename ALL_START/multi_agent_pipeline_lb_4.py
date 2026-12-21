@@ -523,7 +523,7 @@ def make_eval_fn(g, cap: int, base_hr: float, gamma, hm):
         )
         result = simulator_body.simulate_one(g, "H-LRU", cap, sim_args)
         hr = result["hit_ratio"]
-        cost = gamma * (0.05 / max(T, 0.05))
+        cost = gamma * (CFG.FRAC  / max(T, 0.05))
         F = (hr - base_hr) - cost
         return {"F": F, "hit_ratio": hr, "base_hr": base_hr, "cost": cost}
     return eval_fn

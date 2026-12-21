@@ -937,7 +937,7 @@ def _plot(df_a: pd.DataFrame, out: Path):
         ax.scatter(r.seconds, r.q, s=60)
         ax.annotate(f"{r['mode']}/{r['descent']}", (r.seconds, r.q), fontsize=8,
                     xytext=(4, 4), textcoords="offset points")
-    ax.set_xlabel("время прогона ГА, с")
+    ax.set_xlabel("время прогона ACO, с")
     ax.set_ylabel("средний лучший F")
     ax.set_title("Качество против времени: встраивание x спуск")
     ax.grid(True, alpha=0.3)
