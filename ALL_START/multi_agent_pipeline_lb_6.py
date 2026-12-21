@@ -27,8 +27,6 @@ DIM = len(GENE_ORDER)
 PROBLEM_NAME = CFG.PROBLEM_NAME
 GENE_IDS = {g: i for i, g in enumerate(GENE_ORDER)}
 
-
-#%%
 # Критик
 
 def critic(msg: dict) -> Tuple[bool, str, Optional[dict]]:
@@ -76,8 +74,6 @@ def snap_to_genes(c: dict, genes) -> Optional[tuple]:
     except (ValueError, KeyError):
         return None
 
-
-#%%
 # Оракул
 
 class BatchOracle:
@@ -122,8 +118,6 @@ class BatchOracle:
         if rows:
             pd.DataFrame(rows).to_csv(path, index=False)
 
-
-#%%
 # Genes и GenoEval
 
 class Genes:
@@ -206,7 +200,7 @@ def warmup_grid(oracle: BatchOracle, genes_lists: Dict[str, List], desc: str = "
     if not todo:
         print(f"  [{desc}] Все {len(all_combos)} точек уже в кэше")
         return 0
-    # Полная сетка (98010 точек) при ~0.8с/вызов = ~21ч. Алгоритмы исследуют лениво
+    # Полная сетка (98010 точек) при 0.8с/вызов = 21ч. Алгоритмы исследуют лениво
     # через кэш оракула; прогрев ограничиваем выборкой для разнообразия стартов.
     max_points = 400
     if len(todo) > max_points:
@@ -227,8 +221,6 @@ def warmup_grid(oracle: BatchOracle, genes_lists: Dict[str, List], desc: str = "
             total += 1
     return total
 
-
-#%%
 # OllamaStartAgent с полным журналом
 
 class OllamaStartAgent:
@@ -340,8 +332,6 @@ class OllamaStartAgent:
     def get_stats(self) -> dict:
         return {**self.stats, "log_entries": len(self.llm_log)}
 
-
-#%%
 # Арбитр
 
 class Arbiter:
@@ -463,8 +453,6 @@ class Meter:
     def distinct(self):
         return len(self.ev.touched)
 
-
-#%%
 # Агенты-источники
 
 def estimate_delta(ev, seed=0, n=100):
@@ -743,8 +731,6 @@ class LLMArm(Arm):
                            candidate=self.genes.decode(g))
         return self.m.used - u0
 
-
-#%%
 # Конвейеры и запуск
 
 def _classical(meter, genes, seed, T0):

@@ -41,13 +41,6 @@ import matplotlib
 import matplotlib.pyplot as plt
 import seaborn as sns
 
-# Надёжная активация inline-бэкенда в Jupyter.
-# Прежний вариант matplotlib.use("module://matplotlib_inline.backend_inline")
-# молча падал в except, если пакет matplotlib_inline не установлен или бэкенд
-# уже занят pyplot -> plt.show() рендерил в пустоту, а display() (таблица)
-# работал всегда. Поэтому графики не появлялись.
-# Магия %matplotlib inline срабатывает в любом Jupyter (classic/lab/notebook)
-# и устойчива к отсутствию module-backend'а.
 try:
     from IPython.core.getipython import get_ipython
     _ip = get_ipython()
@@ -573,7 +566,7 @@ class HintMixin:
         return super(HintMixin, self).access(x, i)
 
 
-# -------------------- Конкретные гибриды --------------------
+# Конкретные гибриды
 
 class HLRU(HintMixin, LRU):
     name = "H-LRU"
@@ -927,10 +920,7 @@ def make_policy(name, cap, g, args):
     if name == "OPT-bypass": return Priority(cap, g["opt_next"], True, "OPT-bypass")
     raise ValueError(name)
 
-
-# =====================================================================================================
 # ДАННЫЕ
-# =====================================================================================================
 
 def next_use_index(codes: np.ndarray) -> np.ndarray:
     n = len(codes)
@@ -1002,10 +992,7 @@ def predict_with_user_model(df: pd.DataFrame, args) -> np.ndarray:
         "и выберите режим 1 (pred-npy)."
     )
 
-
-# =====================================================================================================
 # СИМУЛЯЦИЯ
-# =====================================================================================================
 
 def simulate_one(g, policy_name, cap, args):
     p = make_policy(policy_name, cap, g, args)
@@ -1127,10 +1114,7 @@ def hybrid_sweep(groups, args, frac=0.05, bases=("LRU", "FIFO", "ARC", "2Q", "LI
             rows.append(row)
     return pd.DataFrame(rows)
 
-
-# =====================================================================================================
 # ГРАФИКИ
-# =====================================================================================================
 
 def _style():
     import matplotlib.pyplot as plt
@@ -1235,7 +1219,7 @@ def plot_all(res, series, groups, detail, policies, out: Path, args):
 
 def run_single(config: SimpleNamespace):
 
-    # 1. Загрузка данных
+    # Загрузка данных
     df = read_table(config.test_path)
     full_len = len(df)
     if getattr(config, 'split', None) and "split" in df.columns:

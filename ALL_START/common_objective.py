@@ -1,4 +1,4 @@
-# common_objective.py — общие данные, сетка, целевая функция и сводка для ЛБ1 и ЛБ2
+# common_objective.py - общие данные, сетка, целевая функция и сводка для ЛБ1 и ЛБ2
 from __future__ import annotations
 
 from types import SimpleNamespace
@@ -29,7 +29,7 @@ def _first_group(df, pred):
 
 
 def load_splits() -> dict:
-    """Одна трасса, один сплит 50/50 по времени, одна ёмкость и одна база (LRU)."""
+    # Одна трасса, один сплит 50/50 по времени, одна ёмкость и одна база (LRU)
     df = simulator_body.read_table(CFG.TRACE_PATH)
     pred = np.load(CFG.PRED_PATH)
     if len(df) != len(pred):
@@ -48,7 +48,7 @@ def load_splits() -> dict:
     return dict(tune=g_tune, val=g_val, cap=cap, base_tune=base_tune, base_val=base_val)
 
 def snap(candidate: dict) -> dict:
-    """Привязка кандидата к общей сетке (ближайшее допустимое значение)."""
+    # Привязка кандидата к общей сетке (ближайшее допустимое значение)
     out = {}
     for k, v in candidate.items():
         best = min(GRID[k], key=lambda x: abs(x - v))
@@ -57,9 +57,9 @@ def snap(candidate: dict) -> dict:
 
 
 def make_objective(g, cap: int, base_hr: float, label: str = "tune"):
-    """Единая целевая функция F = (HR - base) - GAMMA * FRAC / T для всех лаб.
-    label ('tune'/'val') фиксирует ключ кэша, чтобы id(g) не переиспользовался
-    после сборки мусора и не возвращал протухшие результаты."""
+    # Единая целевая функция F = (HR - base) - GAMMA * FRAC / T для всех лаб.
+    # label ('tune'/'val') фиксирует ключ кэша, чтобы id(g) не переиспользовался
+    # после сборки мусора и не возвращал протухшие результаты
     def fn(candidate: dict) -> dict:
         c = snap(candidate)
         key = (label, cap, tuple(sorted(c.items())))
@@ -80,7 +80,7 @@ def make_objective(g, cap: int, base_hr: float, label: str = "tune"):
 
 
 def summarize(df: pd.DataFrame, by) -> pd.DataFrame:
-    """Единая таблица для §9: одинаковые колонки в ЛБ1 и ЛБ2."""
+    # Единая таблица: одинаковые колонки в ЛБ1 и ЛБ2
     spec = dict(
         n=("seed", "count"),
         tune_mean=("tune_F", "mean"),

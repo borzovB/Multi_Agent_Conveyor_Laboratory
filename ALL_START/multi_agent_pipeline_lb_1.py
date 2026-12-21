@@ -1,4 +1,4 @@
-# multi_agent_pipeline_lb_1.py — ЛБ1: аукцион агентов (трек B, ExAI)
+# multi_agent_pipeline_lb_1.py - ЛБ1: аукцион агентов (трек B, ExAI)
 from __future__ import annotations
 
 import json
@@ -24,8 +24,7 @@ def _ts() -> str:
     return time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime())
 
 
-# ---------- JSON-контракт и критик ----------
-
+# JSON-контракт и критик
 def generate_schema_json(out_dir: Path) -> dict:
     schema = {
         "$schema": "http://json-schema.org/draft-07/schema#",
@@ -53,7 +52,7 @@ def generate_schema_json(out_dir: Path) -> dict:
 
 
 def critic(msg: dict) -> Tuple[bool, str, Optional[dict]]:
-    """Проверяет формат и диапазоны. Качество не оценивает (это задача оракула)."""
+    # Проверяет формат и диапазоны. Качество не оценивает (это задача оракула)
     if not isinstance(msg, dict):
         return False, "not_dict", None
     for field in ["kind", "agent", "problem", "candidate", "bid"]:
@@ -82,7 +81,7 @@ def critic(msg: dict) -> Tuple[bool, str, Optional[dict]]:
     return True, "ok", valid_c
 
 
-# ---------- Оракул (счётчик уникальных оценок) ----------
+# Оракул (счётчик уникальных оценок)
 
 class Oracle:
     def __init__(self, eval_fn):
@@ -98,7 +97,7 @@ class Oracle:
         return self.cache[key]
 
 
-# ---------- Агенты ----------
+# Агенты
 
 class Agent:
     def __init__(self, name: str):
@@ -163,7 +162,7 @@ class ExpertAgent(Agent):
 
 
 class LLMAgent(Agent):
-    """LLM-агент. Без Ollama не запускается: заглушки нет, чтобы не выдавать её за LLM."""
+    # LLM-агент. Без Ollama не запускается: заглушки нет, чтобы не выдавать её за LLM
 
     def __init__(self, name: str = "llm", seed: int = 42, strict: bool = True):
         super().__init__(name)
@@ -298,7 +297,7 @@ class LLMAgent(Agent):
         }
 
 
-# ---------- Аукционы: возвращают (индекс победителя, цена); ничьи разрешает rng ----------
+# Аукционы: возвращают (индекс победителя, цена); ничьи разрешает rng
 
 def _pick(cands: List[int], rng: random.Random) -> int:
     return cands[0] if len(cands) == 1 else rng.choice(cands)
@@ -341,15 +340,15 @@ AUCTIONS = {"english": auction_english, "first_price": auction_first_price,
 _ROTATE = ["english", "first_price", "vickrey"]
 
 
-# ---------- Цикл аукциона ----------
+# Цикл аукциона
 
 def run_lab1(g, cap: int, base_hr: float, budget: int = 50, seed: int = 42,
              out_dir: Optional[Path] = None, use_llm: bool = True,
              auction_type: str = "rotate", strict_llm: bool = True) -> Tuple[List[dict], Optional[dict], Path]:
-    """
-    Аукцион на tuning-группе. budget — число УНИКАЛЬНЫХ оценок оракула.
-    Все кандидаты привязываются к общей сетке (co.snap) до оценки.
-    """
+
+    # Аукцион на tuning-группе. budget - число уникальных оценок оракула
+    # Все кандидаты привязываются к общей сетке (co.snap) до оценки
+
     if auction_type != "rotate" and auction_type not in AUCTIONS:
         raise ValueError(f"неизвестный auction_type: {auction_type}")
 

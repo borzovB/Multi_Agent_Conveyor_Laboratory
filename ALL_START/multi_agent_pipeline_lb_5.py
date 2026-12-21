@@ -1,9 +1,9 @@
-# multi_agent_pipeline_lb_5.py
-# Лабораторная работа №5: Локальный поиск в гибридных подходах
-# Хост-алгоритм: ACO (сильнейший метод ЛБ4, mean 0.0242 на кэш-оракуле) —
-# вариант «Б»: рой с феромонами на уровнях генов работает в генотипах ЛБ5,
-# локальный поиск (3 спуска x 3 схемы встраивания) уточняет элитных муравьёв.
-# ГА-хост (run_host) сохранён для сравнения, но эксперименты A/B идут на ACO.
+# multi_agent_pipeline_lb_5.py - ЛБ5: локальный поиск в гибридах
+# Хост: ACO (pop=15, gens=100, rho=0.1, elite=3) - сильнейший метод ЛБ4
+# Локальный поиск: 3 спуска (greedy/stochastic/first) x 3 схемы (end/every/stagnation)
+# Часть A: 100 прогонов (10 сидов x 10 конфигов), случайный старт
+# Часть B: LLM-старт vs random + источники прироста F
+# Параметры из config.py, критик общий с ЛБ1, оракул общий через _MEMO
 
 from __future__ import annotations
 
@@ -35,8 +35,6 @@ CONFIGS = [("none", "-")] + [
     for d in ("greedy", "stochastic", "first")
 ]
 
-
-#%%
 # Критик (проверка допустимости кандидата)
 
 def critic(msg: dict) -> Tuple[bool, str, Optional[dict]]:
@@ -66,8 +64,6 @@ def critic(msg: dict) -> Tuple[bool, str, Optional[dict]]:
         valid_c[k] = val
     return True, "ok", valid_c
 
-
-#%%
 # Оракул (с кэшем и параллельным вычислением)
 
 class BatchOracle:
@@ -112,8 +108,6 @@ class BatchOracle:
         if rows:
             pd.DataFrame(rows).to_csv(path, index=False)
 
-
-#%%
 # Списки допустимых значений каждого параметра
 
 class Genes:
@@ -200,8 +194,8 @@ def warmup_grid(oracle: BatchOracle, genes_lists: Dict[str, List], desc: str = "
     if not todo:
         print(f"  [{desc}] Все {len(all_combos)} точек уже в кэше")
         return 0
-    # Полная сетка (98010 точек) при ~0.8с/вызов = ~21ч. Алгоритмы исследуют лениво
-    # через кэш оракула; прогрев ограничиваем выборкой для разнообразия стартов.
+    # Полная сетка (98010 точек) при 0.8с/вызов = 21ч. Алгоритмы исследуют лениво
+    # через кэш оракула, прогрев ограничиваем выборкой для разнообразия стартов
     max_points = 400
     if len(todo) > max_points:
         import random as _r
@@ -221,8 +215,6 @@ def warmup_grid(oracle: BatchOracle, genes_lists: Dict[str, List], desc: str = "
             total += 1
     return total
 
-
-#%%
 # Генератор стартовых точек от LLM с полным журналом
 
 class OllamaStartAgent:
@@ -351,7 +343,6 @@ class OllamaStartAgent:
     def get_stats(self) -> dict:
         return {**self.stats, "log_entries": len(self.llm_log)}
 
-
 # Стартовые генотипы от LLM (по одному значению на ген)
 
 def llm_start_genos(svc: OllamaStartAgent, genes: Genes,
@@ -384,10 +375,6 @@ def llm_start_genos(svc: OllamaStartAgent, genes: Genes,
             continue
     return genos, stats
 
-
-#%%
-# Генетический алгоритм
-
 def crossover(p1, p2, rng):
     cut = rng.randrange(1, len(p1))
     return p1[:cut] + p2[cut:], p2[:cut] + p1[cut:]
@@ -412,8 +399,6 @@ def convergence_generation(best_so_far, tol=0.01):
     thr = b[-1] - tol * max(abs(b[-1]), 1e-12)
     return int(np.argmax(b >= thr)) + 1
 
-
-#%%
 # Спуски локального поиска
 
 @dataclass
@@ -531,7 +516,7 @@ DESCENTS = {
 #%%
 # ACO-хост с встраиванием локального поиска
 #
-# §12, вариант «Б»: сильнейший метод ЛБ4 (ACO, mean 0.0242 на кэш-оракуле)
+# вариант Б: сильнейший метод ЛБ4 (ACO, mean 0.0242 на кэш-оракуле)
 # становится хост-алгоритмом ЛБ5, а локальный поиск (три спуска x три схемы
 # встраивания) уточняет элитные муравьёв. ACO работает прямо в генотипах ЛБ5
 # (дискретная сетка Genes), феромоны -- по уровням каждого гена -- та же схема,
@@ -655,8 +640,6 @@ def run_aco_host(ev: GenoEval, cfg: AcoHostCfg, seed: int,
         distinct_points=len(ev.touched), oracle_evals=ev.oracle.calls,
     )
 
-
-#%%
 # ГА-хост с встраиванием локального поиска
 
 @dataclass
@@ -753,8 +736,6 @@ def run_host(ev: GenoEval, cfg: HostCfg, seed: int,
         distinct_points=len(ev.touched), oracle_evals=ev.oracle.calls,
     )
 
-
-#%%
 # Источники прироста
 
 def source_gains(ev: GenoEval, genos: List[tuple], seed: int,
@@ -772,8 +753,6 @@ def source_gains(ev: GenoEval, genos: List[tuple], seed: int,
         ))
     return out
 
-
-#%%
 # Функция экспериментов
 
 def run_lab5(oracle: BatchOracle, genes: Genes, svc: Optional[OllamaStartAgent] = None,
@@ -919,8 +898,6 @@ def run_lab5(oracle: BatchOracle, genes: Genes, svc: Optional[OllamaStartAgent] 
           f"реальных вызовов оракула: {oracle.calls}")
     return result
 
-
-#%%
 # Графики
 
 def _plot(df_a: pd.DataFrame, out: Path):

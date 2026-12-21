@@ -31,7 +31,7 @@ class BudgetExhausted(Exception):
     pass
 
 
-# ---------- Генотипы: индексы в общей сетке ----------
+# Генотипы: индексы в общей сетке
 
 class Genes:
     def __init__(self, lists: Dict[str, list]):
@@ -49,7 +49,7 @@ class Genes:
         return tuple(rng.randrange(s) for s in self.sizes)
 
     def neighbors(self, geno, rng=None, max_n=None) -> list:
-        """Возвращает соседей. Если max_n задан — случайную выборку (для экономии бюджета)."""
+        # Возвращает соседей. Если max_n задан — случайную выборку (для экономии бюджета)
         out = []
         for d, s in enumerate(self.sizes):
             for v in range(s):
@@ -64,7 +64,7 @@ class Genes:
         return out
 
 
-# ---------- Оценка с бюджетом уникальных точек на прогон ----------
+# Оценка с бюджетом уникальных точек на прогон
 
 class GenoEval:
     def __init__(self, fn, genes: Genes, budget: int):
@@ -90,10 +90,10 @@ class GenoEval:
         return [self.f(g) for g in genos]
 
 
-# ---------- Алгоритмы (с возвратом истории для графика) ----------
+# Алгоритмы (с возвратом истории для графика)
 
 def hill_climb(ev: GenoEval, start, iters: int, max_n=10, history=None, seed: int = 0):
-    """Жадный спуск. history — список (evals_count, best_f) для графика."""
+    # Жадный спуск. history - список (evals_count, best_f) для графика
     x = start
     fx = ev.f(x)
     rng = random.Random(f"hill-{seed}")
@@ -143,7 +143,6 @@ def tabu_search(ev: GenoEval, start, iters: int, tenure: int, seed: int, max_n=1
 
 def simulated_annealing(ev: GenoEval, start, iters: int, T0: float, alpha: float, seed: int,
                         max_n=None, history=None):
-    """SA оценивает 1 соседа за итерацию. max_n не используется."""
     rng = random.Random(f"sa-{seed}")
     sizes = ev.genes.sizes
     movable = [d for d, s in enumerate(sizes) if s > 1]
@@ -167,7 +166,7 @@ def simulated_annealing(ev: GenoEval, start, iters: int, T0: float, alpha: float
 
 
 def estimate_delta(fn, genes: Genes, seed: int = 42, n: int = 30) -> float:
-    """Единица температуры T_0. Предварительный шаг, в бюджет прогонов не входит."""
+    # Единица температуры T_0. Предварительный шаг, в бюджет прогонов не входит
     rng = random.Random(f"delta-{seed}")
     ds = []
     for _ in range(n):
@@ -179,7 +178,7 @@ def estimate_delta(fn, genes: Genes, seed: int = 42, n: int = 30) -> float:
     return float(np.mean(ds)) if ds else 1.0
 
 
-# ---------- LLM: стартовые точки ----------
+# LLM: стартовые точки
 
 class LLMStartAgent:
     def __init__(self, seed: int):
@@ -328,8 +327,7 @@ class LLMStartAgent:
         return out[:n]
 
 
-# ---------- Драйвер эксперимента ----------
-
+# Драйвер эксперимента
 def run_lab(fn, genes: Genes, runs: int, iters: int, base_seed: int, budget: int,
             dbar: float, use_llm: bool, out_dir,
             tenures=(5, 10, 20), T0_mults=(10, 100, 1000), alphas=(0.90, 0.95, 0.99),
@@ -431,7 +429,7 @@ def run_lab(fn, genes: Genes, runs: int, iters: int, base_seed: int, budget: int
 
 
 def plot_lab2(df: pd.DataFrame, out_dir: Path):
-    """Ваш существующий график: лучший F по seed для каждого алгоритма."""
+    # Ваш существующий график: лучший F по seed для каждого алгоритма
     if df.empty:
         return
     out_dir = Path(out_dir)
@@ -458,7 +456,6 @@ def plot_lab2(df: pd.DataFrame, out_dir: Path):
 
 
 def plot_lab2_iterations(all_histories: Dict[tuple, List[tuple]], out_dir: Path):
-    """Новый график по §9.6 методички: F по числу уникальных оценок (бюджету)."""
     if not all_histories:
         return
     out_dir = Path(out_dir)

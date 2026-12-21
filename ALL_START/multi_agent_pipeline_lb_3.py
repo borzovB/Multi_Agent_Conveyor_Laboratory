@@ -1,4 +1,4 @@
-# multi_agent_pipeline_lb_3.py — ЛБ3: генетический алгоритм на общей сетке/оракуле
+# multi_agent_pipeline_lb_3.py - ЛБ3: генетический алгоритм на общей сетке/оракуле
 # Согласован с ЛБ1 и ЛБ2: общий оракул (common_objective), общий критик (lb_1),
 # общая сетка (co.GRID), общие данные (co.load_splits), единый формат LLM-журнала.
 from __future__ import annotations
@@ -21,7 +21,7 @@ import matplotlib
 from config import CFG
 import common_objective as co
 
-# Общий критик импортируется из ЛБ1 (как в ЛБ2) — единый контракт для всех лаб.
+# Общий критик импортируется из ЛБ1 (как в ЛБ2) - единый контракт для всех лаб
 try:
     from multi_agent_pipeline_lb_1 import critic as _critic
 except ImportError:
@@ -36,11 +36,8 @@ class BudgetExhausted(Exception):
     """Бюджет уникальных оценок на прогон исчерпан — корректная остановка ГА."""
     pass
 
-
-# ---------------------------------------------------------------------------
-# Генотипы: индексы в (возможно урезанной) сетке. Декодирование → dict параметров.
-# Оракул (co.make_objective) сам делает co.snap, поэтому значения всегда на сетке.
-# ---------------------------------------------------------------------------
+# Генотипы: индексы в (возможно урезанной) сетке. Декодирование -> dict параметров
+# Оракул (co.make_objective) сам делает co.snap, поэтому значения всегда на сетке
 
 class Genes:
     def __init__(self, lists: Dict[str, list]):
@@ -61,12 +58,9 @@ class Genes:
             n *= s
         return n
 
-
-# ---------------------------------------------------------------------------
-# Оценка с бюджетом уникальных точек на прогон (как GenoEval в ЛБ2).
-# Реальная симуляция идёт через co.make_objective → общий кэш _MEMO.
-# ev.touched — уникальные фенотипы, попробованные в ЭТОМ прогоне ГА.
-# ---------------------------------------------------------------------------
+# Оценка с бюджетом уникальных точек на прогон (как GenoEval в ЛБ2)
+# Реальная симуляция идёт через co.make_objective -> общий кэш _MEMO
+# ev.touched - уникальные фенотипы, попробованные в ЭТОМ прогоне ГА
 
 class GenoEval:
     def __init__(self, fn, genes: Genes, budget: int):
@@ -99,10 +93,7 @@ class GenoEval:
     def phenotype(self, g) -> tuple:
         return tuple(sorted(self.genes.decode(g).items()))
 
-
-# ---------------------------------------------------------------------------
 # Операторы ГА
-# ---------------------------------------------------------------------------
 
 def crossover(p1, p2, rng: random.Random):
     cut = rng.randrange(1, len(p1))
@@ -124,7 +115,7 @@ def tournament(P, F, k, rng: random.Random):
 
 
 def count_feasible(ev: GenoEval, pop, problem: str) -> int:
-    """Сколько особей в популяции проходят критик (контракт §17.3.1)."""
+    # Сколько особей в популяции проходят критик
     if _critic is None:
         return len(pop)
     ok = 0
@@ -136,18 +127,14 @@ def count_feasible(ev: GenoEval, pop, problem: str) -> int:
 
 
 def convergence_generation(best_so_far: List[float], tol: float = 0.01) -> int:
-    """Поколение, после которого best_so_far перестаёт расти заметно."""
+    # Поколение, после которого best_so_far перестаёт расти заметно
     b = np.asarray(best_so_far, dtype=float)
     if len(b) == 0:
         return 0
     thr = b[-1] - tol * max(abs(b[-1]), 1e-12)
     return int(np.argmax(b >= thr)) + 1
 
-
-# ---------------------------------------------------------------------------
-# LLM-агент для генерации значений генов (эксперимент 3B-5).
-# Журнал в том же формате, что в ЛБ1/ЛБ2: ts/model/step/prompt/response/accepted/reason.
-# ---------------------------------------------------------------------------
+# LLM-агент для генерации значений генов (эксперимент 3B-5)
 
 class LLMGeneAgent:
     def __init__(self, seed: int = 42, strict: bool = True):
@@ -274,19 +261,15 @@ class LLMGeneAgent:
 def _ts() -> str:
     return time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime())
 
-
-# ---------------------------------------------------------------------------
-# Построение генов из трёх источников для эксперимента 3B-5.
-# grid  — полная общая сетка co.GRID;
-# blind — n_values случайных значений на сетке на ген;
-# llm   — n_values значений от LLM (с привязкой к сетке через co.snap).
-# ---------------------------------------------------------------------------
+# Построение генов из трёх источников для эксперимента 3B-5
+# grid  - полная общая сетка co.GRID;
+# blind - n_values случайных значений на сетке на ген;
+# llm   - n_values значений от LLM (с привязкой к сетке через co.snap)
 
 def build_genes(source: str, seed: int, llm_agent: Optional[LLMGeneAgent] = None,
                 n_values: int = 3, grid: Optional[dict] = None) -> Tuple[Genes, dict]:
     """
-    Построение генотипов из трёх источников для эксперимента 3B-5.
-
+    Построение генотипов из трёх источников для эксперимента 3B-5
     Источники:
       - grid  : полная общая сетка co.GRID (все значения параметров)
       - blind : n_values случайных значений на ген из сетки
@@ -295,13 +278,12 @@ def build_genes(source: str, seed: int, llm_agent: Optional[LLMGeneAgent] = None
     КРИТИЧЕСКОЕ ИСПРАВЛЕНИЕ: для source='llm' гарантированно добавляем min и max
     из полной сетки, иначе LLM может пропустить критические экстремальные значения
     (например, hint_period_s=0.1, которое оказалось ключевым для хорошего результата).
-
     Возвращает:
       (Genes, stats) — объект генов и статистику построения
     """
     grid = grid or co.GRID
 
-    # --- Источник 1: полная сетка (без модификаций) ---
+    # Источник 1: полная сетка (без модификаций)
     if source == "grid":
         return Genes(grid), {
             "source": "grid",
@@ -325,22 +307,22 @@ def build_genes(source: str, seed: int, llm_agent: Optional[LLMGeneAgent] = None
         rules = CFG.SPACE[gene]
         grid_vals = sorted(grid[gene])
 
-        # --- Источник 2: случайные значения из сетки ---
+        # Источник 2: случайные значения из сетки
         if source == "blind":
             k = min(n_values, len(grid_vals))
             vals = list(rng.sample(grid_vals, k))
 
-        # --- Источник 3: значения от LLM + края сетки ---
+        # Источник 3: значения от LLM + края сетки
         elif source == "llm":
             if llm_agent is None:
                 raise ValueError("source='llm' требует llm_agent")
 
-            # 1. Получаем сырые значения от LLM
+            # Получаем сырые значения от LLM
             raw, astats = llm_agent.get_gene_values(gene, n_values)
             stats["llm_calls"] += astats.get("llm_calls", 0)
             stats["llm_accepted"] += astats.get("accepted", 0)
 
-            # 2. Привязываем к общей сетке (snap)
+            # Привязываем к общей сетке (snap)
             vals: List[Any] = []
             for v in raw:
                 snapped = min(grid_vals, key=lambda x: abs(x - v))
@@ -348,17 +330,17 @@ def build_genes(source: str, seed: int, llm_agent: Optional[LLMGeneAgent] = None
                 if snapped not in vals:
                     vals.append(snapped)
 
-            # 3. КРИТИЧЕСКОЕ ИСПРАВЛЕНИЕ: гарантированно добавляем края сетки
+            # Было исправлено и дополнено: гарантированно добавляем края сетки
             #    Это защищает от ситуации, когда LLM не предложила критическое
             #    экстремальное значение (например, hint_period_s=0.1).
             edges_added_for_gene = 0
             for edge in (grid_vals[0], grid_vals[-1]):  # min и max из полной сетки
                 if edge not in vals:
-                    vals.insert(0, edge)  # в начало — чтобы иметь приоритет
+                    vals.insert(0, edge)  # в начало - чтобы иметь приоритет
                     edges_added_for_gene += 1
             stats["edge_values_added"] += edges_added_for_gene
 
-            # 4. Fallback: если всё ещё мало значений — добираем случайными
+            # Fallback: если всё ещё мало значений - добираем случайными
             if len(vals) < 2:
                 for v in grid_vals:
                     if v not in vals:
@@ -367,7 +349,7 @@ def build_genes(source: str, seed: int, llm_agent: Optional[LLMGeneAgent] = None
                     if len(vals) >= n_values:
                         break
 
-            # 5. Обрезаем до n_values (края имеют приоритет, т.к. в начале списка)
+            # Обрезаем до n_values (края имеют приоритет, т.к. в начале списка)
             vals = vals[:n_values]
 
         else:
@@ -377,10 +359,7 @@ def build_genes(source: str, seed: int, llm_agent: Optional[LLMGeneAgent] = None
 
     return Genes(lists), stats
 
-
-# ---------------------------------------------------------------------------
 # Генетический алгоритм
-# ---------------------------------------------------------------------------
 
 def run_ga(ev: GenoEval, genes: Genes, pop: int, gens: int,
            pc: float, pm: float, elite_pct: float, tourn: int,
@@ -389,13 +368,13 @@ def run_ga(ev: GenoEval, genes: Genes, pop: int, gens: int,
            stall_patience: int = 8, restart_frac: float = 0.30,
            diversity_floor: float = 0.15, pm_boost: float = 3.0,
            max_stall_restarts: int = 3) -> dict:
-    """ГА с защитой от преждевременной сходимости.
+    """ГА с защитой от преждевременной сходимости
 
     Механизмы:
-      • stall detection: если best_so_far не растёт stall_patience поколений →
-        пересев restart_frac·pop случайных индивидов + временный множитель pm_boost на pm;
-      • diversity floor: если unique/pop < diversity_floor → принудительная мутация всей популяции;
-      • early stop: после max_stall_restarts рестартов без улучшения — остановка (сходится).
+      - stall detection: если best_so_far не растёт stall_patience поколений ->
+        пересев restart_frac*pop случайных индивидов + временный множитель pm_boost на pm;
+      - diversity floor: если unique/pop < diversity_floor -> принудительная мутация всей популяции;
+      - early stop: после max_stall_restarts рестартов без улучшения - остановка (сходится)
     """
     rng = random.Random(f"ga-{seed}")
     sizes = genes.sizes
@@ -449,25 +428,25 @@ def run_ga(ev: GenoEval, genes: Genes, pop: int, gens: int,
         if gen == gens - 1:
             break
 
-        # --- АНТИ-ВЫРОЖДЕНИЕ -------------------------------------------------
-        # 1) diversity floor: популяция почти однородна → принудительная мутация
+        # АНТИ-ВЫРОЖДЕНИЕ
+        # 1) diversity floor: популяция почти однородна -> принудительная мутация
         if uniq < diversity_floor:
             pm_eff = min(pm * pm_boost, 0.5)
         else:
             pm_eff = pm
 
-        # 2) stall → рестарт restart_frac·pop случайными + временный буст pm
+        # 2) stall -> рестарт restart_frac·pop случайными + временный буст pm
         if stall >= stall_patience:
             stall_restarts += 1
             if stall_restarts > max_stall_restarts:
-                # исчерпаны рестарты → признаём сходимость, выходим досрочно
+                # исчерпаны рестарты -> признаём сходимость, выходим досрочно
                 break
             n_reseed = max(1, int(restart_frac * pop))
-            # сохраняем элиту, остальное — свежая случайная кровь
+            # сохраняем элиту, остальное - свежая случайная кровь
             order = np.argsort(-Fa, kind="stable")
             keep_idxs = list(order[:max(n_elite, 1)])
             new_pop = [P[i] for i in keep_idxs]
-            # пересев случайными (не из памяти — чтобы разорвать аттрактор)
+            # пересев случайными (не из памяти - чтобы разорвать аттрактор)
             while len(new_pop) < pop - n_reseed:
                 new_pop.append(genes.random_geno(rng))
             # ещё n_reseed потомков элиты с сильной мутацией (диверсификация вокруг лучшего)
@@ -480,7 +459,6 @@ def run_ga(ev: GenoEval, genes: Genes, pop: int, gens: int,
             pm_eff = min(pm * pm_boost, 0.5)
             last_improve_gen = gen  # сброс счётчика стагнации
             continue
-        # --------------------------------------------------------------------
 
         order = np.argsort(-Fa, kind="stable")
         new_pop = [P[i] for i in order[:n_elite]]
@@ -517,10 +495,7 @@ def run_ga(ev: GenoEval, genes: Genes, pop: int, gens: int,
         final_unique=rec["unique"][-1] if rec["unique"] else 0.0,
     )
 
-
-# ---------------------------------------------------------------------------
 # Драйвер эксперимента
-# ---------------------------------------------------------------------------
 
 def _default_experiments(pop_default: int) -> Dict[str, Dict[str, dict]]:
     d = dict(pop=pop_default, pc=0.9, pm=0.05, elite_pct=0.01,
@@ -675,28 +650,17 @@ def run_lab3(fn_tune, fn_val, genes_grid: Genes, seeds, gens: int, pop: int,
     print("=" * 80)
     return df
 
-
-# ---------------------------------------------------------------------------
-# Графики: среднее ± 1 std по прогонам, по поколениям (§9.4/§9.6)
-# ---------------------------------------------------------------------------
+# Графики: среднее
 
 def plot_lab3(curves: Dict[tuple, List[dict]], exps: dict, out_dir: Path):
-    """
-    Рисует графики сходимости для каждого эксперимента ЛБ3.
 
-    Обрабатывает кривые РАЗНОЙ длины (ранний стоп по stall_patience обрезает
-    часть прогонов): добиваем каждую кривую её последним значением
-    (плато best-so-far — корректно для графиков сходимости ГА, после раннего
-    стопа best не меняется). Это позволяет np.mean(axis=0) не падать на
-    inhomogeneous shape.
-    """
     if not curves:
         return
     out_dir = Path(out_dir)
     out_dir.mkdir(parents=True, exist_ok=True)
 
     def _pad_last(arrs):
-        """Добить кривые разной длины последним значением до max_len."""
+
         arrs_f = [np.asarray(a, dtype=float) for a in arrs if len(a)]
         if not arrs_f:
             return None, None, None

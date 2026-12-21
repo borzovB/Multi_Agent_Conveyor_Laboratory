@@ -24,8 +24,6 @@ from config import CFG
 GENE_ORDER = list(CFG.SPACE.keys())
 DIM = len(GENE_ORDER)
 
-
-#%%
 # Тестовые функции
 
 @dataclass
@@ -64,8 +62,6 @@ def selfcheck():
     assert abs(rosenbrock(np.ones(d))) < 1e-12, "Rosenbrock(1) != 0"
     print(" selfcheck: тестовые функции в минимумах равны 0")
 
-
-#%%
 # Генератор стартовых точек от LLM с полным журналом
 
 class OllamaStartAgent:
@@ -241,7 +237,6 @@ def llm_start_vectors(svc: OllamaStartAgent, n: int = 10,
                 st["rejected"] += 1
     return (np.array(vecs) if vecs else np.zeros((0, DIM))), st
 
-#%%
 # Логарифмические границы для отображения [0,1] -> реальные диапазоны
 
 LOG_T0, LOG_T1 = math.log(0.1), math.log(60.0)
@@ -293,8 +288,6 @@ def make_cache_problem(oracle, base_hr: float) -> Tuple[Problem, CacheVoteObject
     prob = Problem(dim=DIM, lb=0.0, ub=1.0, f=obj, name="cache-vote")
     return prob, obj
 
-
-#%%
 # Запуск трека B
 
 def run_track_b(oracle, base_hr: float,
@@ -389,8 +382,6 @@ def plot_track_b(df: pd.DataFrame, out: Path):
     plt.show()
     plt.close(fig)
 
-
-#%%
 # Тестовые функции: запуск и графики
 
 def ci(a: np.ndarray, z: float = 1.96) -> Tuple[np.ndarray, np.ndarray, np.ndarray]:
@@ -405,8 +396,8 @@ def run_tests(out_dir: str = "./lab4_out/tests",
               iters: int = None, dim: int = None,
               algos: Tuple[str, ...] = None,
               base_seed: int = None, threshold: float = None):
-    """Трек A (§11.5): тестовые функции × роевые алгоритмы.
-    Дефолты — из config.py (DEFAULT_*_LB4_TESTS / DEFAULT_LB4_THRESHOLD)."""
+    # Трек A: тестовые функции x роевые алгоритмы
+    # Дефолты — из config.py (DEFAULT_*_LB4_TESTS / DEFAULT_LB4_THRESHOLD)
     runs = getattr(CFG, "DEFAULT_RUNS_LB4_TESTS", 30) if runs is None else runs
     pop = getattr(CFG, "DEFAULT_POP_LB4", 30) if pop is None else pop
     iters = getattr(CFG, "DEFAULT_ITERS_TESTS", 10000) if iters is None else iters
@@ -480,8 +471,6 @@ def _plot_tests(hists: Dict, out: Path):
     plt.show()
     plt.close(fig)
 
-
-#%%
 # Оракул
 
 class BatchOracle:
@@ -537,9 +526,9 @@ def warmup_grid(oracle: BatchOracle, genes_lists: Dict[str, List], desc: str = "
     if not todo:
         print(f"  [{desc}] Все {len(all_combos)} точек уже в кэше")
         return 0
-    # Полная сетка (98010 точек) при ~0.8с/вызов = ~21ч. Алгоритмы (PSO/GA/локальный
+    # Полная сетка (98010 точек) при 0.8с/вызов = 21ч. Алгоритмы (PSO/GA/локальный
     # поиск) исследуют пространство лениво через кэш оракула; прогрев нужен лишь для
-    # разнообразия стартовых точек — ограничиваем выборкой.
+    # разнообразия стартовых точек - ограничиваем выборкой
     max_points = getattr(CFG, "DEFAULT_LB4_WARMUP_POINTS", 400)
     if len(todo) > max_points:
         import random as _r
@@ -559,8 +548,6 @@ def warmup_grid(oracle: BatchOracle, genes_lists: Dict[str, List], desc: str = "
             total += 1
     return total
 
-
-#%%
 # Алгоритмы роя
 
 class Swarm:
