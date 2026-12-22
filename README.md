@@ -15,54 +15,42 @@
 
 Суть. Задача оптимизации гибридной политики вытеснения страниц page cache (5 параметров: hint_k, hint_period_s, hybrid_alpha, rrf_k, vote_w) решается мультиагентным конвейером. LLM-агент (llama3.1:8b через локальный Ollama) выступает одним из источников кандидатов наравне с классическими эвристиками. Каждое предложение проходит критика (JSON-контракт + диапазоны) и верификатор-оракул (симулятор кэша, вычисляет целевую функцию F = (HR − base_HR) − γ·FRAC/T). Шесть лабораторных – это шесть способов распределения бюджета оценок между агентами: аукцион -> метаэвристики -> ГА -> рой -> локальный поиск -> гиперэвристика с арбитром.
 
-Структура проекта
+## Структура проекта
 
-Multi_Agent_Conveyor_Laboratory/          - корень репозитория
-|
-|--- .venv/                                - виртуальное окружение Python 3.11.0
-|--- .idea/                                - настройки PyCharm
-|--- .gitignore
-|
-|   # -- инфраструктурные утилиты --
-|--- check_ollama.ipynb        (9 КБ)      - проверка сервера/модели/JSON-формата Ollama
-|--- llm.ipynb                 (22 КБ)     - отладка запросов к LLM
-|--- show_versions.ipynb       (17 КБ)     - сбор «паспорта эксперимента» -> versions_report.txt
-|--- versions_report.txt       (5 КБ)      - артефакт: ОС, версии, хеши данных, Ollama
-|--- test_llm_log.jsonl        (3 КБ)      - демо-журнал формата llm-log.jsonl
-|
-|--- data_holdout_multi_tenant/            - исходные трассы (combined_test.csv)
-|--- out_model_2/                          - артефакты XGBoost (pred_log.npy)
-|
-*--- ALL_START/                            * рабочая директория конвейера
-    |
-    |   # -- сквозные данные (30 000 событий) --
-    |--- data/
-    |   |--- trace_nk.csv                  - трасса обращений   (SHA-256: 36c841ae…)
-    |   |--- pred_nk.npy                   - предсказания XGBoost (SHA-256: 01291baf…)
-    |
-    |   # -- общая инфраструктура (единый источник правды) --
-    |--- config.py               (10 КБ)   - CFG: SPACE, GRID, бюджеты, сиды, Ollama, FRAC/GAMMA
-    |--- common_objective.py     (5 КБ)    - load_splits, make_objective, snap, summarize, _MEMO
-    |--- simulator_body.py       (53 КБ)   - ядро симулятора: политики, гибриды H-*, run_single
-    |
-    |   # -- шесть лабораторных (сквозной конвейер) --
-    |--- multi_agent_pipeline_lb_1.py (21 КБ) - ЛБ1: аукцион (English/First-price/Vickrey)
-    |--- multi_agent_pipeline_lb_2.py (21 КБ) - ЛБ2: Tabu Search, Simulated Annealing, Hill Climbing
-    |--- multi_agent_pipeline_lb_3.py (34 КБ) - ЛБ3: ГА + LLMGeneAgent + анти-вырождение
-    |--- multi_agent_pipeline_lb_4.py (32 КБ) - ЛБ4: рой PSO/ACO/GWO/GSA (трек A + трек B)
-    |--- multi_agent_pipeline_lb_5.py (40 КБ) - ЛБ5: ACO-хост + локальный поиск (3×3 схем)
-    |--- multi_agent_pipeline_lb_6.py (34 КБ) - ЛБ6: конвейер с арбитром UCB (6 рук-агентов)
-    |
-    |   # -- запускаторы --
-    |--- START_ALL.ipynb       (3749 КБ)   * главный ноутбук: прогон всех шести ЛБ
-    |--- cache_simulator.py.ipynb (272 КБ) - отдельный ноутбук: валидация симулятора (§3)
-    |
-    |   # -- артефакты результатов (сводки, графики, журналы) --
-    |--- lab1_out/ … lab6_out/         
-    |                                        
-    |--- data_holdout_multi_tenant/        - копия исходников для ALL_START
-    *--- out_model_2/                      - копия артефактов модели
-
+Multi_Agent_Conveyor_Laboratory/
+├── .venv/ # виртуальное окружение Python 3.11.0
+├── .idea/ # настройки PyCharm
+├── .gitignore
+│
+├── check_ollama.ipynb # проверка сервера/модели/JSON-формата Ollama
+├── llm.ipynb # отладка запросов к LLM
+├── show_versions.ipynb # сбор «паспорта эксперимента»
+├── versions_report.txt # артефакт: ОС, версии, хеши данных, Ollama
+├── test_llm_log.jsonl # демо-журнал формата llm-log.jsonl
+│
+├── data_holdout_multi_tenant/ # исходные трассы (combined_test.csv)
+├── out_model_2/ # артефакты XGBoost (pred_log.npy)
+│
+└── ALL_START/ # рабочая директория конвейера
+├── data/
+│ ├── trace_nk.csv # трасса обращений (30 000 событий)
+│ └── pred_nk.npy # предсказания XGBoost
+│
+├── config.py # единый конфиг (CFG) для всех ЛБ
+├── common_objective.py # общий оракул, сплиты, summarize()
+├── simulator_body.py # ядро симулятора кэша (16 политик)
+│
+├── multi_agent_pipeline_lb_1.py # ЛБ1: аукцион (English/First-price/Vickrey)
+├── multi_agent_pipeline_lb_2.py # ЛБ2: Tabu Search, Simulated Annealing, Hill Climbing
+├── multi_agent_pipeline_lb_3.py # ЛБ3: ГА + LLMGeneAgent + анти-вырождение
+├── multi_agent_pipeline_lb_4.py # ЛБ4: рой PSO/ACO/GWO/GSA (трек A + трек B)
+├── multi_agent_pipeline_lb_5.py # ЛБ5: ACO-хост + локальный поиск (3×3 схем)
+├── multi_agent_pipeline_lb_6.py # ЛБ6: конвейер с арбитром UCB (6 рук-агентов)
+│
+├── START_ALL.ipynb # главный запускатор всех шести ЛБ
+├── cache_simulator.py.ipynb # валидация симулятора (§3)
+│
+└── lab1_out/ … lab6_out/ # артефакты результатов (сводки, графики, журналы)
 
 Роли файлов
 
