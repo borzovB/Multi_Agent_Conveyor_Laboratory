@@ -63,6 +63,7 @@ Multi_Agent_Conveyor_Laboratory/          - корень репозитория
     |--- data_holdout_multi_tenant/        - копия исходников для ALL_START
     *--- out_model_2/                      - копия артефактов модели
 
+
 Роли файлов
 
 | Файл | Роль в конвейере |
