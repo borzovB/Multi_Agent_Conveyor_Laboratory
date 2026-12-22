@@ -5,10 +5,7 @@
 **Трек:** B (ExAI), тема ВКР «Разработка ОС на Rust и внедрение на уровне пользователя советчика на основе ML по управлению кэшем страниц (page cache)»
 
 **Студент:** Борзов В.С., гр. 1387  
-**Преподаватель:** Черкашин Е.А.  
-**ВУЗ:** СПбГЭТУ «ЛЭТИ» им. В.И. Ульянова (Ленина), кафедра вычислительной техники  
-**Год:** 2026
-
+ 
 | Поле | Значение |
 |------|----------|
 | Дисциплина | Мультиагентные технологии решения оптимизационных задач |
@@ -25,39 +22,41 @@
 ## Структура проекта
 
 Multi_Agent_Conveyor_Laboratory/
-├── .venv/ # виртуальное окружение Python 3.11.0
-├── .idea/ # настройки PyCharm
-├── .gitignore
-│
-├── check_ollama.ipynb # проверка сервера/модели/JSON-формата Ollama
-├── llm.ipynb # отладка запросов к LLM
-├── show_versions.ipynb # сбор «паспорта эксперимента»
-├── versions_report.txt # артефакт: ОС, версии, хеши данных, Ollama
-├── test_llm_log.jsonl # демо-журнал формата llm-log.jsonl
-│
-├── data_holdout_multi_tenant/ # исходные трассы (combined_test.csv)
-├── out_model_2/ # артефакты XGBoost (pred_log.npy)
-│
-└── ALL_START/ # рабочая директория конвейера
-├── data/
-│ ├── trace_nk.csv # трасса обращений (30 000 событий)
-│ └── pred_nk.npy # предсказания XGBoost
-│
-├── config.py # единый конфиг (CFG) для всех ЛБ
-├── common_objective.py # общий оракул, сплиты, summarize()
-├── simulator_body.py # ядро симулятора кэша (16 политик)
-│
-├── multi_agent_pipeline_lb_1.py # ЛБ1: аукцион (English/First-price/Vickrey)
-├── multi_agent_pipeline_lb_2.py # ЛБ2: Tabu Search, Simulated Annealing, Hill Climbing
-├── multi_agent_pipeline_lb_3.py # ЛБ3: ГА + LLMGeneAgent + анти-вырождение
-├── multi_agent_pipeline_lb_4.py # ЛБ4: рой PSO/ACO/GWO/GSA (трек A + трек B)
-├── multi_agent_pipeline_lb_5.py # ЛБ5: ACO-хост + локальный поиск (3×3 схем)
-├── multi_agent_pipeline_lb_6.py # ЛБ6: конвейер с арбитром UCB (6 рук-агентов)
-│
-├── START_ALL.ipynb # главный запускатор всех шести ЛБ
-├── cache_simulator.py.ipynb # валидация симулятора (§3)
-│
-└── lab1_out/ … lab6_out/ # артефакты результатов (сводки, графики, журналы)
+|
++-- .venv/                              # виртуальное окружение Python 3.11.0
++-- .idea/                              # настройки PyCharm
++-- .gitignore
+|
++-- check_ollama.ipynb                  # проверка сервера/модели/JSON-формата Ollama
++-- llm.ipynb                           # отладка запросов к LLM
++-- show_versions.ipynb                 # сбор «паспорта эксперимента»
++-- versions_report.txt                 # артефакт: ОС, версии, хеши данных, Ollama
++-- test_llm_log.jsonl                  # демо-журнал формата llm-log.jsonl
+|
++-- data_holdout_multi_tenant/          # исходные трассы (combined_test.csv)
++-- out_model_2/                        # артефакты XGBoost (pred_log.npy)
+|
++-- ALL_START/                          # рабочая директория конвейера
+    |
+    +-- data/
+    |   +-- trace_nk.csv                # трасса обращений (30 000 событий)
+    |   +-- pred_nk.npy                 # предсказания XGBoost
+    |
+    +-- config.py                       # единый конфиг (CFG) для всех ЛБ
+    +-- common_objective.py             # общий оракул, сплиты, summarize()
+    +-- simulator_body.py               # ядро симулятора кэша (16 политик)
+    |
+    +-- multi_agent_pipeline_lb_1.py    # ЛБ1: аукцион (English/First-price/Vickrey)
+    +-- multi_agent_pipeline_lb_2.py    # ЛБ2: Tabu Search, Simulated Annealing, Hill Climbing
+    +-- multi_agent_pipeline_lb_3.py    # ЛБ3: ГА + LLMGeneAgent + анти-вырождение
+    +-- multi_agent_pipeline_lb_4.py    # ЛБ4: рой PSO/ACO/GWO/GSA (трек A + трек B)
+    +-- multi_agent_pipeline_lb_5.py    # ЛБ5: ACO-хост + локальный поиск (3×3 схем)
+    +-- multi_agent_pipeline_lb_6.py    # ЛБ6: конвейер с арбитром UCB (6 рук-агентов)
+    |
+    +-- START_ALL.ipynb                 # главный запускатор всех шести ЛБ
+    +-- cache_simulator.py.ipynb        # валидация симулятора (§3)
+    |
+    +-- lab1_out/ … lab6_out/           # артефакты результатов (сводки, графики, журналы)
 
 Роли файлов
 
