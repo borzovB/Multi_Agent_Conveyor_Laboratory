@@ -33,7 +33,7 @@ Multi_Agent_Conveyor_Laboratory/
 ├── test_llm_log.jsonl                  # демо-журнал формата llm-log.jsonl
 ├── data_holdout_multi_tenant/          # исходные трассы (combined_test.csv)
 ├── out_model_2/                        # артефакты XGBoost (pred_log.npy)
-└── ALL_START/                          # ★ рабочая директория конвейера
+└── ALL_START/                          # * рабочая директория конвейера
     ├── data/
     │   ├── trace_nk.csv                # трасса обращений (30 000 событий)
     │   └── pred_nk.npy                 # предсказания XGBoost
@@ -46,7 +46,7 @@ Multi_Agent_Conveyor_Laboratory/
     ├── multi_agent_pipeline_lb_4.py    # ЛБ4: рой PSO/ACO/GWO/GSA
     ├── multi_agent_pipeline_lb_5.py    # ЛБ5: ACO-хост + локальный поиск
     ├── multi_agent_pipeline_lb_6.py    # ЛБ6: конвейер с арбитром UCB
-    ├── START_ALL.ipynb                 # ★ главный запускатор всех шести ЛБ
+    ├── START_ALL.ipynb                 # * главный запускатор всех шести ЛБ
     ├── cache_simulator.py.ipynb        # валидация симулятора (§3)
     └── lab1_out/ … lab6_out/           # артефакты результатов
 ```
